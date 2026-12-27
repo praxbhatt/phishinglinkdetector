@@ -13,8 +13,7 @@
 import json
 import os
 
-from features import FEATURE_NAMES, extract_features
-from nlp import suspicious_words
+from features import FEATURE_NAMES, extract_features, worrying_words
 
 # ---------------------------------------------------------------- 1. Knowledge base
 # Each rule: IF all the "if" facts are true THEN add the "then" fact.
@@ -62,7 +61,7 @@ def base_facts(url):
         facts.append("many_dots")
     if values["brand_lookalike"]:       # paypa1.com, paypal-login.com
         facts.append("copies_brand")
-    if suspicious_words(url):           # NLP: words like "login", "verify"
+    if worrying_words(url):             # NLP: words like "login", "verify"
         facts.append("has_scary_words")
     return facts
 

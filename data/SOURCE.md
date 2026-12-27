@@ -15,6 +15,16 @@ Half are safe (0), half are phishing (1). No URL in it was made up.
 `top_sites.txt` has the 30,000 most visited websites, from the Cisco Umbrella Top 1 Million list
 (https://s3-us-west-1.amazonaws.com/umbrella-static/index.html). It is used for the `well_known` clue, not as training URLs.
 
+## Official bank endings
+
+Two website endings can only be used by real banks. `features.py` knows them (`OFFICIAL_ENDINGS`).
+They are facts we looked up, not something the model learned: no link in `urls.csv` uses them.
+
+| ending | who can use it | source |
+|--------|----------------|--------|
+| `.bank.in` | only banks. The Reserve Bank of India told all banks in India to move to it by 31 October 2025 | RBI circular, 22 April 2025: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12837 |
+| `.sbi` | only State Bank of India, which owns the ending | IANA: https://www.iana.org/domains/root/db/sbi.html |
+
 ## What was wrong with the first dataset
 
 The first model scored 96.11%, but it called normal LinkedIn, GitHub and YouTube links phishing:
@@ -45,7 +55,7 @@ The first model scored 96.11%, but it called normal LinkedIn, GitHub and YouTube
 | `curated_links.txt` | all links from the four public lists, one per line |
 | `phishing_links.txt`, `phishing_domains.txt` | Phishing.Database active links and active domains |
 | `umbrella_top_1m.zip` | the Cisco Umbrella list |
-| `test_openphish.txt`, `test_book_links.txt` | only for `outside_test.py`: links from https://github.com/openphish/public_feed (August 2025 to December 2026) and https://github.com/EbookFoundation/free-programming-books |
+| `test_openphish.txt`, `test_book_links.txt` | only for `outside_test.py`: links from https://github.com/openphish/public_feed (August 2025 to December 2026) and https://github.com/EbookFoundation/free-programming-books (all links in the `.md` files of `books`, `courses`, `casts` and `more`) |
 
 OpenPhish is for non-commercial use, so its links are **not** saved in this repo. Only the test result is.
 
@@ -55,3 +65,4 @@ OpenPhish is for non-commercial use, so its links are **not** saved in this repo
 - Phishing.Database is active in December 2026, but some links in it are older. PhishTank is from 2020.
 - Real life has far more safe links than phishing links. Our data is 50/50, so the confidence is not a real-life probability.
 - The Umbrella list ranks websites by visits, not by safety.
+- OpenPhish can be wrong too: it lists `web.axis.bank.in`, which is a real Axis Bank address. (It is not among the 5,000 links we tested.)

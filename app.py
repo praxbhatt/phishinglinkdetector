@@ -76,7 +76,7 @@ FEATURE_INFO = {
     "common_ending":         ("🏁", "Common ending", "Like .com, .org or .in. Cheap endings are abused more."),
     "free_hosting":          ("🆓", "Free hosting", "Anyone can make a site there in minutes."),
     "brand_lookalike":       ("🎭", "Copies a brand", "paypa1.com and paypal-login.com are not paypal.com."),
-    "well_known":            ("⭐", "Well-known site", "Is it one of the 30,000 most visited websites?"),
+    "well_known":            ("⭐", "Well-known site", "One of the 30,000 most visited websites, or an official bank ending like .bank.in."),
 }
 YES_NO = {"has_at", "has_https", "php_page", "has_ip", "common_ending", "free_hosting", "brand_lookalike", "well_known"}
 

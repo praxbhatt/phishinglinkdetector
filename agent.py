@@ -17,9 +17,9 @@ import joblib
 import pandas as pd
 
 from expert_system import diagnose
-from features import FEATURE_NAMES, extract_features
+from features import FEATURE_NAMES, extract_features, worrying_words
 from fuzzy_logic import fuzzy_risk
-from nlp import suspicious_words, tokenize_url
+from nlp import tokenize_url
 
 # PEAS = Performance, Environment, Actuators, Sensors (how we describe an agent)
 PEAS = {
@@ -62,7 +62,7 @@ class PhishingAgent:
         """SENSORS: read the URL and turn it into numbers and words."""
         values = dict(zip(FEATURE_NAMES, extract_features(url)))
         return {"url": url, "values": values,
-                "tokens": tokenize_url(url), "suspicious_words": suspicious_words(url)}
+                "tokens": tokenize_url(url), "suspicious_words": worrying_words(url)}
 
     def tree_path(self, values, tree_number=0):
         """EXPLANATION: the yes/no questions ONE tree of the forest asked for this URL,

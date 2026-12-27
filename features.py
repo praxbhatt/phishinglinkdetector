@@ -47,6 +47,12 @@ SECOND_LEVEL = {"co", "com", "org", "net", "gov", "ac", "edu", "or", "ne", "go",
 # The oldest and most used website endings. Two-letter country endings (.in, .uk) also count.
 COMMON_ENDINGS = {"com", "org", "net", "edu", "gov", "mil", "int"}
 
+# Endings that an attacker cannot get. The owner is checked before the website name is given.
+#   .bank.in : only for banks in India, ordered by the Reserve Bank of India (RBI)
+#   .sbi     : owned by State Bank of India, nobody else can use it
+# (Where this comes from: data/SOURCE.md)
+OFFICIAL_ENDINGS = {"bank.in", "sbi"}
+
 # Services where anyone can make a free website in minutes, so attackers like them.
 FREE_HOSTING = {
     "000webhostapp.com", "azurewebsites.net", "blogspot.com", "duckdns.org", "firebaseapp.com",
@@ -84,7 +90,8 @@ def split_url(url):
     if "://" not in url:
         url = "https://" + url
     scheme, rest = url.split("://", 1)
-    host = re.split(r"[/?#]", rest, maxsplit=1)[0]
+    # Browsers read "\" like "/". So "evil.com\@google.com" opens evil.com, not google.com.
+    host = re.split(r"[/\\?#]", rest, maxsplit=1)[0]
     path = rest[len(host):]
     return scheme.lower(), host.lower(), path
 
@@ -99,7 +106,7 @@ def split_name(host):
     ending_size = 1
     if len(parts) > 2:
         two_part = ".".join(parts[-2:])
-        if two_part in FREE_HOSTING or (len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL):
+        if two_part in FREE_HOSTING | OFFICIAL_ENDINGS or (len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL):
             ending_size = 2
     subdomains = [p for p in parts[:-ending_size - 1] if p != "www"]
     return subdomains, parts[-ending_size - 1], ".".join(parts[-ending_size:])
@@ -111,10 +118,22 @@ def website_of(url):
     return f"{name}.{ending}" if ending else name
 
 
+def is_official_bank(host):
+    """True if the website has an ending that only a real bank can get.
+    sbi.bank.in -> True      sbi-bank.in, sbi.bank.in.evil.com -> False"""
+    return split_name(host)[2] in OFFICIAL_ENDINGS
+
+
 def is_well_known(host):
-    """True if the website is in the list of the most visited websites."""
+    """True if the website is in the list of the most visited websites, or is an official bank."""
     _, name, ending = split_name(host)
-    return f"{name}.{ending}" in TOP_SITES
+    return f"{name}.{ending}" in TOP_SITES or is_official_bank(host)
+
+
+def worrying_words(url):
+    """The suspicious words in a link (see nlp.py). On an official bank website,
+    words like "bank" and "login" are normal, so there we do not count them."""
+    return [] if is_official_bank(split_url(url)[1]) else suspicious_words(url)
 
 
 def one_letter_away(a, b):
@@ -131,7 +150,7 @@ def copies_a_brand(host):
     """True if the website name uses a brand, but is not that brand's own name.
     paypal.com -> False      paypal-secure.com, paypa1.com, paypal.login.xyz -> True"""
     subdomains, name, ending = split_name(host)
-    if name in BRANDS and ending not in FREE_HOSTING:
+    if is_official_bank(host) or (name in BRANDS and ending not in FREE_HOSTING):
         return False                                        # the brand itself
     for word in re.split(r"[.-]", ".".join(subdomains + [name])):
         fixed = word.translate(LOOKALIKE_DIGITS)
@@ -159,17 +178,17 @@ def extract_features(url):
         sum(ch.isdigit() for ch in text),                   # how many digits 0-9
         text.count("-"),                                    # how many hyphens
         len([p for p in re.split(r"[?#]", path)[0].split("/") if p]),   # folders: /a/b/c = 3
-        len(suspicious_words(text)),                        # words like login, verify (nlp.py)
+        len(worrying_words(text)),                          # words like login, verify (nlp.py)
         int(".php" in path.lower()),                        # attackers often upload one .php page to a hacked site
         int(is_ip),                                         # 192.168.1.1 instead of a name
         len(name),                                          # length of the main name
         sum(ch.isdigit() for ch in ".".join(subdomains + [name])),
         ".".join(subdomains + [name]).count("-"),
         len(subdomains),                                    # a.b.site.com = 2
-        int(last_part in COMMON_ENDINGS or len(last_part) == 2),        # .com, .org, .in ... or .xyz, .top
+        int(last_part in COMMON_ENDINGS or len(last_part) == 2 or is_official_bank(host)),  # .com, .in ... or .xyz, .top
         int(ending in FREE_HOSTING),                        # anyone can make a site there
         int(copies_a_brand(host)),                          # paypa1.com, paypal-login.com
-        int(is_well_known(host)),                           # one of the 30,000 most visited websites
+        int(is_well_known(host)),                           # one of the 30,000 most visited websites, or an official bank
     ]
 
 
@@ -181,3 +200,10 @@ if __name__ == "__main__":
         for feature, value in zip(FEATURE_NAMES, extract_features(test_url)):
             print(f"   {feature:22} = {value}")
         print()
+
+    # Real bank websites, and fakes that only look like them.
+    for name in ["sbi.bank.in", "www.hdfc.bank.in", "www.onlinesbi.sbi", "retail.onlinesbi.sbi"]:
+        assert is_official_bank(name), f"{name} is a real bank"
+    for name in ["sbi-bank.in", "sbi.bank.in.evil.com", "onlinesbi.sbi.evil.com", "sbi.bank.in@evil.com"]:
+        assert not is_official_bank(name), f"{name} is a fake bank"
+    print("Bank tests passed")

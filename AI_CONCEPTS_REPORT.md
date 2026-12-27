@@ -140,13 +140,13 @@ It may have stopped at a **local maximum**, the known weakness of hill climbing.
 
 ### 3.4 Logic, forward and backward reasoning: Unit 3 (`expert_system.py`)
 
-**Knowledge representation.** There are 12 IF–THEN rules (`expert_system.py:23`), each also written in predicate logic, for example:
+**Knowledge representation.** There are 12 IF–THEN rules (`expert_system.py:22`), each also written in predicate logic, for example:
 ```text
 R6:  RawIPServer(x) ∧ NotEncrypted(x) → SuspiciousServer(x)
 R11: DeceptiveURL(x) → Phishing(x)
 ```
 
-**Forward chaining** (`expert_system.py:71`) goes from facts to the goal:
+**Forward chaining** (`expert_system.py:70`) goes from facts to the goal:
 ```text
 facts: no_https, has_scary_words
 R3: no_https → not_encrypted
@@ -155,16 +155,16 @@ R8: social_engineering AND not_encrypted → deceptive_url
 R11: deceptive_url → PHISHING
 ```
 
-**Backward chaining** (`expert_system.py:91`) goes from the goal to the facts: to prove PHISHING it tries R10, fails,
+**Backward chaining** (`expert_system.py:90`) goes from the goal to the facts: to prove PHISHING it tries R10, fails,
 then tries R11, needs `deceptive_url`, tries R8, proves `social_engineering` and `not_encrypted` from facts, and succeeds.
 The full trace is shown live in the app.
 
 ### 3.5 Knowledge representation and reasoning: Unit 4 (`expert_system.py`)
 
 - **Declarative knowledge:** the rules say *what* is true, not *how* to compute it.
-- **Matching** (`expert_system.py:80`): find the rules whose IF part is true.
-- **Conflict resolution** (`expert_system.py:84`): if many rules match, fire the most specific one (the most conditions) first.
-- **Default / non-monotonic reasoning** (`expert_system.py:116`): if nothing proves PHISHING, the answer is
+- **Matching** (`expert_system.py:79`): find the rules whose IF part is true.
+- **Conflict resolution** (`expert_system.py:83`): if many rules match, fire the most specific one (the most conditions) first.
+- **Default / non-monotonic reasoning** (`expert_system.py:115`): if nothing proves PHISHING, the answer is
   "SAFE (by default)". This can change when a new fact arrives, which is exactly what non-monotonic means.
 - **Statistical reasoning:** the Random Forest gives a probability, not just yes or no.
 
@@ -206,6 +206,9 @@ well_known              0.21      0.04
 - **Fix:** new safe links from thousands of websites, the same number of safe and phishing links in each group
   (http / https, home page / inner page), new clues about the website name, and a split by website (`load_data.py`).
 - **Result:** 19 of 20 everyday links are correct. The accuracy is lower (88.29%), but it is honest.
+- **Later fix:** the last wrong one was SBI's real site `onlinesbi.sbi`. Indian bank sites on `.bank.in` were also called phishing,
+  because no link in our data uses these endings. Only real banks can get them, so we added this expert knowledge
+  to `features.py` (`OFFICIAL_ENDINGS`). Now 20 of 20 are correct. The model did not need new training.
 
 **Preprocessing:** feature extraction (`features.py`), removing duplicates and broken rows, and **scaling** with
 `StandardScaler` before the neural network and K-Means (`neural_network.py:39`, `clustering.py:21`).
@@ -235,8 +238,8 @@ Feature importance is **explainable AI**: it shows which clues the model trusts.
 **The outside exam** (`outside_test.py`, `reports/outside_test_output.txt`) uses links from lists we did not train on:
 ```text
 OpenPhish:  83.9% of 5000 new phishing links caught
-Book links: 24.4% of 1685 safe links wrongly called phishing
-Everyday links: 19 of 20 correct
+Book links: 24.4% of 1843 safe links wrongly called phishing
+Everyday links: 20 of 20 correct
 ```
 
 ### 3.9 Unsupervised learning: Unit 5 (`clustering.py`)
@@ -322,7 +325,7 @@ train in seconds and can explain themselves (feature importance).
 12. **Supervised vs unsupervised?** Supervised uses labels (Random Forest). Unsupervised does not (K-Means found two groups with about 98% phishing without labels).
 13. **Why did the perceptron get only 77%?** One neuron can only draw a straight line (it is a linear model). The MLP has hidden layers, so it can learn curves (86.58%).
 14. **What is backpropagation?** The network guesses, measures the error, sends the error backwards through the layers and adjusts the weights. Here the loss fell from 0.538 to 0.283.
-15. **Tell us a data problem you solved.** Our first model had 96% accuracy but called LinkedIn phishing. Most https links with a path in the data were phishing, and the same websites were in training and test. We balanced the data, split by website, and 19 of 20 everyday links are now correct (before: 5 of 20).
+15. **Tell us a data problem you solved.** Our first model had 96% accuracy but called LinkedIn phishing. Most https links with a path in the data were phishing, and the same websites were in training and test. We balanced the data, split by website, and 19 of 20 everyday links became correct (before: 5 of 20). The last one, SBI's bank site, needed a rule: only real banks can get `.bank.in` and `.sbi`.
 16. **Why is the expert system worse than ML?** Humans can't write every pattern as rules. ML learns patterns from thousands of examples.
 17. **Why is 88% better than the old 96%?** The 96% was measured on websites the model already knew. 88% is measured on new websites, and the app is right much more often on real links.
 18. **Describe your agent with PEAS.** See section 3.1.
@@ -334,6 +337,7 @@ train in seconds and can explain themselves (feature importance).
 | File | Job | Syllabus |
 |------|-----|----------|
 | `build_dataset.py` | builds the balanced dataset from public lists | Unit 5 |
+| `check_link.py` | checks that the typed text is a link before the AI runs | - |
 | `features.py` | URL → 18 numbers (feature engineering) | Unit 5 |
 | `load_data.py` | reads the data, splits by website | Unit 5 |
 | `outside_test.py` | tests on links from lists we did not train on | Unit 5 |

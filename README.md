@@ -77,8 +77,11 @@ Screenshots and a short scroll video are in the `screenshots/` folder.
 | Phishing links caught in that test | 86.4% |
 | Safe links wrongly flagged in that test | 9.8% |
 | Phishing links caught from OpenPhish, a list we did not train on | 83.9% of 5,000 |
-| Safe links wrongly flagged from a programming books list we did not train on | 24.4% of 1,685 |
-| Everyday links (LinkedIn, GitHub, YouTube ...) | 19 of 20 correct |
+| Safe links wrongly flagged from a programming books list we did not train on | 24.4% of 1,843 |
+| Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
+
+\* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
+fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
 
 Other models on the same test: MLP neural network 86.58%, Decision Tree 85.59%, Perceptron 77.31%.
 
