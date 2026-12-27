@@ -3,7 +3,7 @@
 A simple AI project. You type a URL, and the app says **Safe** or **Phishing**,
 with a confidence in percent.
 
-**Try it live: https://prax-23-phishinglinkdetector-app-ghcemr.streamlit.app/**
+**Try it live: https://praxbhatt-phishguard.streamlit.app/**
 
 If nobody used the app for some time, it sleeps. Then click the button on the page to wake it up, and wait a minute.
 

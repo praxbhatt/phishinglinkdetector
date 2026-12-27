@@ -21,7 +21,7 @@ from test_links import hide_link
 from text_effects import big_title, dot_timeline, small_title
 from train import train_forest
 
-GITHUB = "https://github.com/prax-23/phishinglinkdetector"
+GITHUB = "https://github.com/praxbhatt/phishinglinkdetector"
 
 # (name in data/link_sources.csv, what it is, what we may do with it, link)
 SOURCES = [
