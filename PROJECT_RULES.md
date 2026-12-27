@@ -44,8 +44,12 @@ No other libraries.
 - `outside_test.py` - tests the model on links from websites we did not train on
 - `run_all.py` - runs every AI step in order and saves the proof in `reports/`
 - `AI_CONCEPTS_REPORT.md` - which syllabus AI concepts are used, where, and their results
-- `report_page.py` - the "Project report & proof" part of the website
-- `app.py` - the Streamlit app
+- `app.py` - starts the Streamlit app: the look, the background, the menu and the last banner
+- `web_pages/home.py` - the first page: check a link, see the answer (only what a visitor needs)
+- `web_pages/full_scan.py` - the page with everything about the checked link
+- `web_pages/ai_concepts.py` - the page with how it works, the pretend link and the AI concepts (Unit 1 to 6)
+- `web_pages/report.py` - the page with the test results, syllabus coverage, data and proof
+- `site_data.py` - loads the models and saved results for all pages, and the simple text for each clue
 - `text_effects.py` - the letters of the animated texts (titles that decode, typing words, moving strip)
 - `style.css` - the look and animations of the app (plain CSS)
 - `static/hacker.svg` - the hooded hacker (face made of green code) in the app background

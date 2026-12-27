@@ -1,0 +1,143 @@
+# home.py
+# The first page: only what a visitor needs. Paste a link, click Check, see Safe or Phishing.
+# Everything else is on the other pages.
+
+import html
+
+import streamlit as st
+
+from check_link import link_problem
+from features import FEATURE_NAMES
+from site_data import FEATURE_INFO, get_agent, get_model, load_report, shown_value
+from text_effects import big_title, dot_timeline, letters, moving_strip, scramble, typing
+
+saved = get_model()
+model = saved["model"]
+accuracy = load_report("team")["team"]["accuracy"] * 100       # both models together, as the app uses them
+
+EXAMPLES = [
+    "https://www.linkedin.com/feed/",
+    "http://192.168.1.1/login@bank",
+    "https://github.com/scikit-learn/scikit-learn",
+    "https://paypa1.com/login",
+]
+
+# Streamlit forgets the text box when another page is open, so we put the last link back.
+if "url" not in st.session_state:
+    st.session_state.url = st.session_state.checked_url
+
+
+def check_url():
+    """Runs when the user clicks Check: remember the link for this page and for the Full scan page."""
+    st.session_state.checked_url = st.session_state.url.strip()
+    st.session_state.checked = True
+
+
+def use_example(example):
+    """Put an example URL in the box and check it right away."""
+    st.session_state.url = example
+    check_url()
+
+
+# ---------------------------------------------------------------- 1. Hero
+st.html(dot_timeline(["Start", "Check", "More"]))
+st.html(f"""
+<div class="hero" id="part-0">
+  <div class="hero-bar">
+    <div class="brand"><div class="brand-big">PHISH<span>GUARD</span></div>
+      <div class="brand-small">&gt; scan before you click<span class="cursor">_</span></div></div>
+    <div class="hero-actions"><span class="badge-round">&gt;_</span>
+      <a class="pill" href="#part-1" aria-label="Scan a link now"><span class="dot"></span>{letters("Scan a link now")}</a></div>
+  </div>
+  <div class="hero-title" role="heading" aria-level="1" aria-label="Is this link safe, or is it phishing?">Is this link<br>
+    {typing(["safe", "real", "trusted"])}<br>or is it <span class="hl bad glitch" data-text="phishing">phishing</span>?</div>
+  <div class="hero-sub">Paste any link. One AI model checks {len(FEATURE_NAMES)} clues, another one reads
+  the letters, and together they tell you the answer with a confidence score.</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-value"><span class="count" style="--target:{int(accuracy)}"></span>.{int(round(accuracy % 1 * 100)):02d}%</div>
+      <div class="stat-label">accuracy on websites it never saw</div></div>
+    <div class="stat"><div class="stat-value"><span class="count" style="--target:{saved['total_urls']}"></span></div>
+      <div class="stat-label">real URLs learned from</div></div>
+    <div class="stat"><div class="stat-value"><span class="count" style="--target:{len(FEATURE_NAMES)}"></span></div>
+      <div class="stat-label">clues checked per URL</div></div>
+  </div>
+  <div class="scroll-hint">Scroll to explore ↓</div>
+</div>
+""")
+
+# Short facts for the moving strip. The numbers come from the trained models, not typed by hand.
+strip = moving_strip([f"{model.n_estimators} trees vote", f"{len(FEATURE_NAMES)} clues checked", "every letter read",
+                      f"{saved['total_urls']:,} real links", "2 models, 1 answer", "your link is never opened"])
+st.html(strip)
+
+# ---------------------------------------------------------------- 2. Check a URL
+st.html(big_title(1, 2, "CHECK A LINK", "Paste a link. See what it hides.", "Type a URL, or tap an example below."))
+
+with st.container(key="reveal-check"):
+    st.text_input("URL", key="url", placeholder="https://example.com", label_visibility="collapsed",
+                  on_change=check_url)
+    st.button("Check", type="primary", on_click=check_url, use_container_width=True)
+    example_columns = st.columns(2)
+    for i, example in enumerate(EXAMPLES):
+        example_columns[i % 2].button(example, key=f"ex{i}", on_click=use_example, args=(example,),
+                                      use_container_width=True)
+
+url = st.session_state.checked_url
+
+# Is it a link at all? If not, ask again and do not run the AI (see check_link.py).
+problem = link_problem(url)
+
+if st.session_state.checked and problem:
+    st.warning(problem)
+
+if st.session_state.checked and not problem:
+    # One full INTELLIGENT AGENT cycle: perceive -> think -> act (see agent.py)
+    percept, thoughts, action = get_agent().run(url)
+    is_phishing = action["is_phishing"]
+    confidence = action["confidence"]
+    flags = thoughts["signs"]
+
+    # Save this check in the history (newest first, no repeats in a row).
+    if not st.session_state.history or st.session_state.history[0]["URL"] != url:
+        st.session_state.history.insert(0, {
+            "URL": url,
+            "Result": "Phishing" if is_phishing else "Safe",
+            "Phishing chance": round(thoughts["chance"] * 100, 1),
+            "Warning signs": len(flags),
+        })
+
+    # The answer, and the warning signs as the short reason
+    kind = "phishing" if is_phishing else "safe"
+    colour = "var(--bad)" if is_phishing else "var(--good)"
+    word = "⚠️ Phishing" if is_phishing else "✅ Safe"
+    signs = "".join(f'<span class="chip">{FEATURE_INFO[name][0]} {FEATURE_INFO[name][1]}: '
+                    f'{shown_value(name, percept["values"][name])}</span>' for name in flags)
+    st.html(f"""
+    <div class="result {kind}">
+      <div class="gauge" style="--target:{confidence:.1f}; --color:{colour}">
+        <div class="gauge-inner"><div><div class="gauge-num">{confidence:.1f}%</div>
+        <div class="gauge-label">confidence</div></div></div>
+      </div>
+      <div style="flex:1 1 260px">
+        <div class="verdict {kind}" aria-label="{word}">{scramble(word, start="now")}</div>
+        <div class="result-url">{html.escape(url)}</div>
+        <div>{action["advice"]}</div>
+        <div class="why">Warning signs: {len(flags)} of {len(FEATURE_NAMES)}</div>
+        {signs}
+      </div>
+    </div>
+    """)
+    with st.container(key="go-scan"):
+        st.page_link("web_pages/full_scan.py", label="Why this answer? See the full scan →")
+
+# ---------------------------------------------------------------- 3. The way to the other pages
+st.html(big_title(2, 2, "MORE", "Want to know more?", "Each part of the project has its own page."))
+TILES = [
+    ("web_pages/full_scan.py", "Full scan", "Your link in detail: all the clues, the vote of every tree, and the reason for the answer."),
+    ("web_pages/ai_concepts.py", "AI concepts", "How the AI works, unit by unit. With a pretend link to play with."),
+    ("web_pages/report.py", "Report", "The test results, the data, and the proof for every number."),
+]
+for i, (column, (page, name, text)) in enumerate(zip(st.columns(3), TILES)):
+    with column.container(key=f"tile-{i}", height="stretch"):
+        st.html(f'<div class="ai-title">{name}</div><div class="ai-text">{text}</div>')
+        st.page_link(page, label="Open →")

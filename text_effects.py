@@ -4,8 +4,6 @@
 
 import html
 
-SECTIONS = 6    # the website has 6 numbered sections: [N.01/06] ... [N.06/06]
-
 
 def letters(text):
     """Put every letter in its own <span>. --i is its place in the text, so style.css can
@@ -27,15 +25,24 @@ def scramble(text, start="on-scroll"):
     return f'<span class="scramble {start}" aria-hidden="true">{letters(text)}</span>'
 
 
-def big_title(number, label, text, sub, anchor=""):
+def big_title(number, total, label, text, sub):
     """The title of a section: a small line like [N.01/06] - > CHECK A LINK, and the big text under it.
+    number and total: section 1 of 6 on this page. The dots at the bottom jump to the id "part-1".
     aria-label gives screen readers the normal text instead of single letters."""
-    anchor = f' id="{anchor}"' if anchor else ""
-    return (f'<div class="heading"{anchor}>'
-            f'<div class="eyebrow"><span>[N.<b>{number:02d}</b>/{SECTIONS:02d}]</span><i></i>'
+    return (f'<div class="heading" id="part-{number}">'
+            f'<div class="eyebrow"><span>[N.<b>{number:02d}</b>/{total:02d}]</span><i></i>'
             f'<span>&gt; {html.escape(label)}</span><i></i></div>'
             f'<div class="section-title" role="heading" aria-level="2" aria-label="{html.escape(text)}">{scramble(text)}</div>'
             f'<div class="section-sub reveal">{sub}</div></div>')
+
+
+def dot_timeline(names, first=0):
+    """The dots at the bottom of a page: one dot for each section. A click jumps to the section.
+    first=0: the page starts with part-0 (the hero). first=1: it starts with part-1."""
+    dots = "".join(f'<a href="#part-{i}" class="tl-dot d{i}"><span>{html.escape(name)}</span></a>'
+                   for i, name in enumerate(names, start=first))
+    return ('<nav class="timeline" aria-label="Sections">'
+            f'<div class="tl-line"><div class="tl-fill"></div></div>{dots}</nav>')
 
 
 def small_title(text, sub):
@@ -65,4 +72,4 @@ if __name__ == "__main__":
     assert "🌫️" in letters("🌫️ Fuzzy logic")
     assert "&lt;" in letters("a < b")
     print("All tests passed")
-    print(big_title(1, "CHECK A LINK", "Hi you", "Type a URL."))
+    print(big_title(1, 6, "CHECK A LINK", "Hi you", "Type a URL."))

@@ -39,21 +39,21 @@ results and viva answers. In short:
 
 ## What the app has
 
+Four pages, with a menu at the top:
+
+- **Home** (`web_pages/home.py`): only what a visitor needs. Paste any link or tap one of 4 examples, and see
+  Safe or Phishing with an animated confidence ring and the warning signs.
+- **Full scan** (`web_pages/full_scan.py`): everything about the link you just checked. A "scan.log" terminal, 18 clue cards
+  (warning signs first, in yellow), the questions one decision tree asked, every tree's vote, the neural network,
+  expert system and fuzzy logic opinions, live forward and backward chaining, and a history of your checks.
+- **AI concepts** (`web_pages/ai_concepts.py`): how it works in 4 steps, a pretend link to play with, and every AI concept
+  of the syllabus with its file and real results (model comparison, loss curve, K-Means groups, hill climbing path).
+- **Report** (`web_pages/report.py`): confusion matrix, the outside exam, which clues matter most, syllabus coverage,
+  data exploration, the data fix story, the expert system rules, and a fuzzy logic playground.
+
+On every page:
+
 - A dark "hacker" theme with falling green code.
-- Check any link, or tap one of 4 example links.
-- A big result card with an animated confidence ring.
-- A "scan.log" terminal that types out the real scan, line by line.
-- The questions one decision tree asked about your link (a learned IF–THEN rule).
-- 18 "clue" cards that show what the model looked at, with warning signs first, in yellow.
-- A history table of every link you checked (sortable).
-- "Play with the model": build a pretend link piece by piece and see the answer change live.
-- "The AI behind this answer": the agent cycle, NLP tokens, every tree's vote, the neural network,
-  expert system and fuzzy logic opinions, and live forward and backward chaining traces.
-- "AI concepts used": every syllabus concept with its file and real results (model comparison,
-  backpropagation loss curve, K-Means groups, hill climbing path).
-- A model report: confusion matrix, the outside exam, and which clues matter most.
-- "Project report & proof" (`report_page.py`): syllabus coverage table, data exploration, the data fix story,
-  the expert system knowledge base, and a fuzzy logic playground.
 - Scroll animations (Chrome and Edge): the hooded hacker face in the background zooms in and turns red, then zooms back out, sections zoom in
   as they appear, and a dot timeline at the bottom fills up. Click a dot to jump to a section.
 - Text animations (`text_effects.py` + `style.css`, no extra library): titles "decode" from random signs, words are typed in

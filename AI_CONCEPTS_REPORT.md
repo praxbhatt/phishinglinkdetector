@@ -8,8 +8,8 @@ This report shows **which AI concepts from the syllabus are used**, **where they
 and **the real results** they produced. Every number here comes from running the code.
 The full printed output of every step is saved in the `reports/` folder (`*_output.txt`).
 
-Most of this report is also on the website, in the "AI concepts used" and
-"Project report & proof" sections. The viva answers and limitations are only in this file.
+Most of this report is also on the website, on the pages "AI concepts"
+and "Report". The viva answers and limitations are only in this file.
 
 To repeat everything yourself:
 
@@ -402,6 +402,10 @@ train in seconds and can explain themselves (feature importance).
 | `fuzzy_logic.py` | fuzzy risk level | Unit 4 |
 | `agent.py` | the intelligent agent (perceive, think, act) | Unit 1 |
 | `run_all.py` | runs everything in order and saves proof in `reports/` | – |
-| `report_page.py` | the report and proof part of the website | – |
-| `app.py`, `style.css` | the website (shows every concept live) | – |
+| `app.py`, `style.css` | starts the website: look, background, menu | – |
+| `web_pages/home.py` | page 1: check a link, see the answer | Unit 1 |
+| `web_pages/full_scan.py` | page 2: everything the AI saw and thought about that link | Units 1, 3, 4, 5, 6 |
+| `web_pages/ai_concepts.py` | page 3: how it works, and every AI concept with its result | Units 1 to 6 |
+| `web_pages/report.py` | page 4: test results, syllabus coverage, data, proof | Units 1 to 6 |
+| `site_data.py` | loads the models and results for all pages | – |
 | `text_effects.py` | the letters of the animated texts (not AI, only the look) | – |
