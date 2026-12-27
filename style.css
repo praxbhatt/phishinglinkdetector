@@ -39,6 +39,9 @@ html, body { background: linear-gradient(120deg, var(--bg-1), var(--bg-2)); }
 /* The page scrolls inside Streamlit's main box (.stMain).
    We give that scroll a name (--page), so other things can follow it. */
 .stMain, [data-testid="stMain"] { scroll-timeline: --page block; scroll-behavior: smooth; }
+/* Boxes that slide in start a little outside the screen. Cut that part off,
+   or people on a phone could drag the whole page sideways. */
+[data-testid="stMainBlockContainer"] { overflow-x: clip; }
 
 /* ---------- Background: hacker face + code rain ---------- */
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
