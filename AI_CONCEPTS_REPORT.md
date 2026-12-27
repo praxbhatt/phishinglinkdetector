@@ -386,6 +386,7 @@ train in seconds and can explain themselves (feature importance).
 | `build_dataset.py` | builds the balanced dataset from public lists | Unit 5 |
 | `add_login_pages.py` | swaps in real login pages of smaller websites | Unit 5 |
 | `balance_free_hosting.py` | swaps in portfolio links and phishing links on free hosting | Unit 5 |
+| `link_sources.py` | finds the public list each link came from | Unit 5 |
 | `check_link.py` | checks that the typed text is a link before the AI runs | - |
 | `features.py` | URL → 18 numbers (feature engineering) | Unit 5 |
 | `load_data.py` | reads the data, splits by website | Unit 5 |
@@ -407,6 +408,7 @@ train in seconds and can explain themselves (feature importance).
 | `web_pages/home.py` | page 1: check a link, see the answer | Unit 1 |
 | `web_pages/full_scan.py` | page 2: everything the AI saw and thought about that link | Units 1, 3, 4, 5, 6 |
 | `web_pages/ai_concepts.py` | page 3: how it works, and every AI concept with its result | Units 1 to 6 |
-| `web_pages/report.py` | page 4: test results, syllabus coverage, data, proof | Units 1 to 6 |
+| `web_pages/code_and_data.py` | page 4: the models, all links and their sources, the training steps, "train it now", all code | Unit 5 |
+| `web_pages/report.py` | page 5: test results, syllabus coverage, data, proof | Units 1 to 6 |
 | `site_data.py` | loads the models and results for all pages | – |
 | `text_effects.py` | the letters of the animated texts (not AI, only the look) | – |

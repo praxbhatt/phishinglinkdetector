@@ -42,6 +42,7 @@ No other libraries.
 - `build_dataset.py` - builds `data/urls.csv` from the raw public lists (only needed to rebuild)
 - `balance_free_hosting.py` - swaps real portfolio links and real phishing links on free hosting into `data/urls.csv` (only needed to rebuild)
 - `add_login_pages.py` - swaps real login and account pages of smaller websites into `data/urls.csv` (only needed to rebuild)
+- `link_sources.py` - finds the public list each link came from, saves `data/link_sources.csv` (only needed to rebuild)
 - `outside_test.py` - tests the model on links from websites we did not train on
 - `run_all.py` - runs every AI step in order and saves the proof in `reports/`
 - `AI_CONCEPTS_REPORT.md` - which syllabus AI concepts are used, where, and their results
@@ -49,6 +50,7 @@ No other libraries.
 - `web_pages/home.py` - the first page: check a link, see the answer (only what a visitor needs)
 - `web_pages/full_scan.py` - the page with everything about the checked link
 - `web_pages/ai_concepts.py` - the page with how it works, the pretend link and the AI concepts (Unit 1 to 6)
+- `web_pages/code_and_data.py` - the page "Code": the models, where the data comes from, all links, the training steps, "train it now", all code
 - `web_pages/report.py` - the page with the test results, syllabus coverage, data and proof
 - `site_data.py` - loads the models and saved results for all pages, and the simple text for each clue
 - `text_effects.py` - the letters of the animated texts (titles that decode, typing words, moving strip)

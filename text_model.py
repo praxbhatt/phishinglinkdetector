@@ -45,18 +45,23 @@ def strongest_pieces(text_model, url, how_many=8):
     return sorted(pushes, key=lambda pair: -abs(pair[1]))[:how_many]
 
 
+def train_text_reader(urls, answers):
+    """Train the text reader on links and their right answers (0 = safe, 1 = phishing)."""
+    # min_df=5: skip pieces that are in fewer than 5 links. max_features: keep the 30,000 most common pieces.
+    text_model = make_pipeline(
+        TfidfVectorizer(analyzer="char", ngram_range=(2, 4), min_df=5, max_features=30000, sublinear_tf=True),
+        LogisticRegression(alpha=0.25, max_iter=500, class_weight=CLASS_WEIGHT),
+    )
+    return text_model.fit(urls.map(link_text), answers)     # the learning happens here
+
+
 if __name__ == "__main__":
     # The same split as train.py: the test websites are never used for learning.
     _, _, y_train, y_test, _ = load_split()
     urls = load_urls()["url"]
     train_urls, test_urls = urls.loc[y_train.index], urls.loc[y_test.index]
 
-    # min_df=5: skip pieces that are in fewer than 5 links. max_features: keep the 30,000 most common pieces.
-    text_model = make_pipeline(
-        TfidfVectorizer(analyzer="char", ngram_range=(2, 4), min_df=5, max_features=30000, sublinear_tf=True),
-        LogisticRegression(alpha=0.25, max_iter=500, class_weight=CLASS_WEIGHT),
-    )
-    text_model.fit(train_urls.map(link_text), y_train)
+    text_model = train_text_reader(train_urls, y_train)
     print(f"Learned from {len(train_urls)} links, using {len(text_model[0].vocabulary_)} pieces of text")
 
     accuracy = ((read_links(text_model, test_urls) >= 0.5) == y_test).mean()

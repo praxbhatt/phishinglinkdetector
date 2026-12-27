@@ -104,6 +104,21 @@ OpenPhish is for non-commercial use, so its links are **not** saved in this repo
 - The Umbrella list ranks websites by visits, not by safety.
 - OpenPhish can be wrong too: it lists `web.axis.bank.in`, which is a real Axis Bank address. (It is not among the 5,000 links we tested.)
 
+## Which link came from which list
+
+`link_sources.csv` names the list for every link in `urls.csv` (same order). `link_sources.py` makes it: it reads the raw lists
+again and looks for each link in them. All 31,206 links were found. 31 links are in two lists; we write down the first one.
+
+| list | links |
+|------|-------|
+| GDELT news index | 9,309 |
+| The four hand-picked GitHub lists | 3,286 |
+| ISCX-URL2016 | 2,121 |
+| Developer portfolios | 587 |
+| Login and account pages | 300 |
+| Phishing.Database | 9,612 |
+| PhishTank | 5,991 |
+
 ## The exam on the Home page
 
 `test_links.csv` has 200 safe and 200 phishing links for the "Test the AI" part of the Home page. `test_links.py` picks them

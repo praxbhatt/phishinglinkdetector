@@ -178,9 +178,10 @@ st.html(big_title(3, 3, "MORE", "Want to know more?", "Each part of the project 
 TILES = [
     ("web_pages/full_scan.py", "Full scan", "Your link in detail: all the clues, the vote of every tree, and the reason for the answer."),
     ("web_pages/ai_concepts.py", "AI concepts", "How the AI works, unit by unit. With a pretend link to play with."),
+    ("web_pages/code_and_data.py", "Code", "All links and where they come from, how the models were trained, and a button to train one yourself."),
     ("web_pages/report.py", "Report", "The test results, the data, and the proof for every number."),
 ]
-for i, (column, (page, name, text)) in enumerate(zip(st.columns(3), TILES)):
+for i, (column, (page, name, text)) in enumerate(zip(st.columns(2) + st.columns(2), TILES)):
     with column.container(key=f"tile-{i}", height="stretch"):
         st.html(f'<div class="ai-title">{name}</div><div class="ai-text">{text}</div>')
         st.page_link(page, label="Open →")

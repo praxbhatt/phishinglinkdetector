@@ -46,7 +46,7 @@ results and viva answers. In short:
 
 ## What the app has
 
-Four pages, with a menu at the top:
+Five pages, with a menu at the top:
 
 - **Home** (`web_pages/home.py`): only what a visitor needs. Paste any link or tap one of 6 examples (2 safe, 4 phishing),
   and see Safe or Phishing with an animated confidence ring and the warning signs. **Test the AI** checks 10 real links at once,
@@ -56,6 +56,8 @@ Four pages, with a menu at the top:
   expert system and fuzzy logic opinions, live forward and backward chaining, and a history of your checks.
 - **AI concepts** (`web_pages/ai_concepts.py`): how it works in 4 steps, a pretend link to play with, and every AI concept
   of the syllabus with its file and real results (model comparison, loss curve, K-Means groups, hill climbing path).
+- **Code** (`web_pages/code_and_data.py`): the proof. Facts about both trained models, where every link comes from, a table with
+  all 31,206 links, the 6 training steps with their real code, a button that trains a new model right now, and the code of every file.
 - **Report** (`web_pages/report.py`): confusion matrix, the outside exam, which clues matter most, syllabus coverage,
   data exploration, the data fix story, the expert system rules, and a fuzzy logic playground.
 
@@ -68,13 +70,14 @@ On every page:
   `[ brackets ]`, a strip of facts moves by, and buttons and boxes react to the mouse. The style is inspired by the Nekro
   website template; the code and the texts are our own.
 
-Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-minute tour of all four pages:
+Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-minute tour (made before the Code page):
 
 | Page | Screenshots |
 |---|---|
 | Home | 1, 2, 3, 4 (phone), 18 (test the AI), 14 |
 | Full scan | 15, 5, 13, 9, 6 |
 | AI concepts | 16, 7, 8 |
+| Code | 19, 20 |
 | Report | 17, 12, 10, 11 |
 
 ## How it works (5 steps)

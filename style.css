@@ -362,6 +362,12 @@ html, body { background: linear-gradient(120deg, var(--bg-1), var(--bg-2)); }
 .unit { display: inline-block; font: 700 .72rem "JetBrains Mono", monospace; letter-spacing: .5px;
   padding: .2rem .6rem; border-radius: 999px; background: rgba(0,230,118,.12); color: var(--good);
   margin-bottom: .5rem; }
+/* Code page: the 6 training steps, and links inside texts. */
+[class*="st-key-train-step"] { padding-left: 2.9rem; }
+[class*="st-key-train-step"] .step { margin: 0; }
+.ai-text a, .concept code a, .section-sub a { color: var(--good); overflow-wrap: anywhere; }
+.step-text code { overflow-wrap: anywhere; white-space: normal; }
+
 /* Home page: the names above the example links, and the list of the 10 tested links. */
 .group-name { font: 700 .85rem "JetBrains Mono", monospace; color: var(--muted); margin-top: .8rem; }
 .test-box { background: rgba(10,19,15,.92); border: 1px solid var(--line); border-radius: 22px; padding: 1.4rem; }
@@ -514,7 +520,7 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
 .stButton > button[kind="primary"]:hover { color: #021a0d; }
 .stTextInput input { font-size: 1.1rem; padding: .9rem 1.2rem; }
 .stTextInput [data-baseweb="input"], .stTextInput [data-baseweb="base-input"] { border-radius: 999px; background: var(--card); }
-.st-key-reveal-play { background: rgba(10,19,15,.85); border: 1px solid var(--line); border-radius: 22px; }
+.st-key-reveal-play, .st-key-link-table, .st-key-reveal-live, .st-key-reveal-files { background: rgba(10,19,15,.92); border: 1px solid var(--line); border-radius: 22px; }
 
 .footer { color: var(--muted); text-align: center; font-size: .85rem; margin: 3rem 0 1rem; }
 
@@ -581,8 +587,8 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
   .cells { grid-template-columns: repeat(6, 1fr); }
   [data-testid="stLayoutWrapper"]:has(> .st-key-menu) { top: 3.4rem; }         /* below the Fork button of Streamlit */
   .heading { scroll-margin-top: 6.5rem; }
-  .st-key-menu a { padding: .45rem .55rem; }
-  .st-key-menu a p { font-size: .78rem; }
+  .st-key-menu a { padding: .45rem .35rem; }
+  .st-key-menu a p { font-size: clamp(.62rem, 3.05vw, .78rem); }      /* 5 names must fit next to each other */
   .bar-row { grid-template-columns: 90px 1fr 48px; }
   .bars.wide .bar-row { grid-template-columns: 120px 1fr 52px; }
   .agent-arrow { rotate: 90deg; width: 100%; text-align: center; }

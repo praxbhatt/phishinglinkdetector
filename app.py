@@ -46,6 +46,7 @@ pages = [
     home,
     st.Page("web_pages/full_scan.py", title="Full scan", url_path="full-scan"),
     st.Page("web_pages/ai_concepts.py", title="AI concepts", url_path="ai-concepts"),
+    st.Page("web_pages/code_and_data.py", title="Code", url_path="code"),
     st.Page("web_pages/report.py", title="Report", url_path="report"),
 ]
 current = st.navigation(pages, position="hidden")      # hidden: we draw our own menu
