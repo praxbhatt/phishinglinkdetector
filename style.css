@@ -287,6 +287,7 @@ table.syllabus tr:last-child td { border-bottom: none; }
 table.syllabus tr:hover td { background: rgba(0,230,118,.05); }
 table.syllabus code { color: var(--good); background: none; font-size: .8rem; }
 table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-radius: 12px; }
+.syllabus td:first-child { white-space: nowrap; }   /* keep "Unit 2" on one line */
 .status { font: 700 .75rem "JetBrains Mono", monospace; padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; }
 .status.yes { background: rgba(0,230,118,.15); color: var(--good); }
 .status.basic { background: rgba(251,179,21,.15); color: var(--warn); }
