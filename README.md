@@ -22,7 +22,7 @@ The trained models (`model.pkl`, `text_model.pkl`, `nn_model.pkl`) are saved in 
 
 1. Go to https://share.streamlit.io and sign in with GitHub.
 2. Click **Create app** and pick this repository.
-3. Set the branch (`main` after the pull request is merged) and the main file `app.py`.
+3. Set the branch to `main` and the main file to `app.py`.
    Keep Python 3.12 under **Advanced settings** (it is the default).
 4. Click **Deploy**. After 2–3 minutes you get a link like `https://<name>.streamlit.app`.
 
