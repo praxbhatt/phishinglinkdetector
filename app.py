@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 
 from agent import PEAS, WARNING_RULES, load_agent
+from check_link import link_problem
 from features import FEATURE_NAMES, extract_features
 from report_page import show_report
 
@@ -170,10 +171,13 @@ with st.container(key="reveal-check"):
 
 url = st.session_state.url.strip()
 
-if st.session_state.checked and url == "":
-    st.warning("Please type a URL first.")
+# Is it a link at all? If not, ask again and do not run the AI (see check_link.py).
+problem = link_problem(url)
 
-if st.session_state.checked and url:
+if st.session_state.checked and problem:
+    st.warning(problem)
+
+if st.session_state.checked and not problem:
     # One full INTELLIGENT AGENT cycle: perceive -> think -> act (see agent.py)
     percept, thoughts, action = agent.run(url)
     values = percept["values"]

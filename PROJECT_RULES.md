@@ -24,6 +24,7 @@ No other libraries.
 - If the file is missing, say so. Never invent or generate fake data.
 
 ## Files (one file per task)
+- `check_link.py` - checks if the typed text is a link at all, before the AI runs
 - `features.py` - turns a URL into numbers (features)
 - `load_data.py` - reads the data, makes the features, splits by website
 - `train.py` - trains the model and saves `model.pkl`

@@ -67,6 +67,7 @@ Screenshots and a short scroll video are in the `screenshots/` folder.
 3. It trains a Random Forest (settings found by hill climbing) on 80% of the websites and tests it on the other 20%.
 4. The trained model is saved as `model.pkl`.
 5. `app.py` loads the model, makes the 18 numbers for your URL, and shows the answer.
+   If the text is not a link (like `x`), `check_link.py` stops it first and the app asks for a real link.
 
 ## Results
 
