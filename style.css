@@ -662,6 +662,12 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
   .heading { scroll-margin-top: 6.5rem; }
   .st-key-menu a { padding: .45rem .35rem; }
   .st-key-menu a p { font-size: clamp(.62rem, 3.05vw, .78rem); }      /* 5 names must fit next to each other */
+  /* A thin, quiet line between two names. It takes no room, so the 5 names still fit. */
+  .st-key-menu > * { position: relative; }
+  .st-key-menu > * + *::before { content: ""; position: absolute; left: 0; top: 50%; width: 1px; height: 1rem; translate: -50% -50%;
+    background: var(--muted); opacity: .45; }
+  /* The open page has its own green box, so there is no line at its two sides. */
+  .st-key-menu > :has(.st-key-menu-open)::before, .st-key-menu > :has(.st-key-menu-open) + *::before { display: none; }
   .bar-row { grid-template-columns: 90px 1fr 48px; }
   .bars.wide .bar-row { grid-template-columns: 120px 1fr 52px; }
   .agent-arrow { rotate: 90deg; width: 100%; text-align: center; }
