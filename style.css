@@ -243,9 +243,9 @@ html, body { background: linear-gradient(120deg, var(--bg-1), var(--bg-2)); }
 .now .l::after { animation: decode .35s calc(var(--i) * 45ms) steps(1); }
 
 /* "on-scroll": the title gets --on: 1 when it is on the screen, and only then the letters start.
-   Browsers without this feature, and people who turned off motion, simply see the normal text. */
+   Browsers without this feature, phones (too much work for them), and people who turned off motion, simply see the normal text. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 601px) and (pointer: fine) {
     .on-scroll { animation: on-screen linear both; animation-timeline: view(); animation-range: cover 0% cover 24%; }
     @container not style(--on: 1) { .on-scroll .l { color: transparent; } }
     @container style(--on: 1) {
@@ -593,6 +593,28 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
   .bars.wide .bar-row { grid-template-columns: 120px 1fr 52px; }
   .agent-arrow { rotate: 90deg; width: 100%; text-align: center; }
 }
+
+/* ---------- Phones and tablets: the same look, but much less work ----------
+   A glow, a blur or a moving drawing must be calculated again for every picture on the screen (60 per second).
+   That is too much for a phone: the page hangs. A ready picture that only moves or fades is easy work. */
+@media (max-width: 600px), (pointer: coarse) {
+  /* Two still pictures of static/hacker.svg with the glow already inside. The red one fades in over the green one. */
+  .hacker { background: none; animation-name: hacker-move; }
+  .hacker::before, .hacker::after { content: ""; position: absolute; inset: -10%;      /* -10%: the glow needs free space */
+    animation: green-fade linear both; animation-timeline: --page; }
+  .hacker::before { background: url("app/static/hacker_green.webp") center / 100% 100% no-repeat; }
+  .hacker::after  { background: url("app/static/hacker_red.webp")   center / 100% 100% no-repeat; opacity: 0; animation-name: red-fade; }
+  /* 8 columns of code rain in place of 24. */
+  .rain:not(:nth-child(3n)) { display: none; }
+  /* No blur behind the menu and the dots, but a darker background. */
+  .st-key-menu, .timeline { backdrop-filter: none; background: rgba(5,14,10,.96); }
+  /* Boxes only slide in. They do not zoom, and they do not fade out at the top. */
+  .reveal, [class*="st-key-reveal"] { animation-name: slide-in; }
+}
+@keyframes hacker-move { 0% { transform: none; } 50% { transform: scale(1.7) translateY(12vh); } 100% { transform: scale(.9) translateY(-4vh); } }
+@keyframes green-fade  { 0% { opacity: .9; } 50% { opacity: 0; }   100% { opacity: .8; } }
+@keyframes red-fade    { 0% { opacity: 0; }  50% { opacity: .55; } 100% { opacity: 0; } }
+@keyframes slide-in    { from { opacity: 0; translate: 0 40px; } }
 
 /* Code boxes and open/close cards get a solid background so text is easy to read. */
 [data-testid="stCode"] pre, .stCode pre { background: #010402 !important; border: 1px solid var(--line); border-radius: 14px; }

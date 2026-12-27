@@ -62,7 +62,8 @@ def get_database():
     is_phishing = data["label"] == 1
     data.loc[is_phishing, "url"] = data.loc[is_phishing, "url"].map(hide_link)
     data["label"] = np.where(is_phishing, "Phishing", "Safe")
-    return data
+    # These columns repeat a few words again and again. As a "category" each word is sent only once (less data for phones).
+    return data.astype({"label": "category", "used": "category", "source": "category"})
 
 
 def read_file(path):

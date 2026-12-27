@@ -56,6 +56,7 @@ No other libraries.
 - `text_effects.py` - the letters of the animated texts (titles that decode, typing words, moving strip)
 - `style.css` - the look and animations of the app (plain CSS)
 - `static/hacker.svg` - the hooded hacker (face made of green code) in the app background
+- `static/hacker_green.webp`, `static/hacker_red.webp` - still pictures of `hacker.svg` with the glow inside, for phones (if the SVG changes, make them again)
 - `.streamlit/config.toml` - the app's dark theme
 - `requirements.txt` - the libraries to install
 - `README.md` - what the project does and how to run it
