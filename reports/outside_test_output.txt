@@ -1,5 +1,5 @@
-OpenPhish:  83.9% of 5000 new phishing links caught
-Book links: 24.4% of 1843 safe links wrongly called phishing
+OpenPhish:  89.3% of 5000 new phishing links caught
+Book links: 18.8% of 1843 safe links wrongly called phishing
 
 Everyday links (phishing chance):
    ok      2.7%  https://www.linkedin.com/feed/
@@ -15,12 +15,12 @@ Everyday links (phishing chance):
    ok      5.7%  https://www.geeksforgeeks.org/machine-learning/
    ok     46.3%  https://www.w3schools.com/python/default.asp
    ok      2.8%  https://www.amazon.in/
-   ok      7.3%  https://www.gtu.ac.in/
-   ok     23.1%  https://www.hackerrank.com/dashboard
+   ok     34.7%  https://www.gtu.ac.in/
+   ok     19.0%  https://www.hackerrank.com/dashboard
    ok      1.8%  https://leetcode.com/problems/two-sum/
    ok      0.4%  https://www.cricbuzz.com/cricket-match/live-scores
    ok      2.4%  https://www.onlinesbi.sbi/
    ok      0.9%  https://www.coursera.org/learn/machine-learning
-   ok     36.1%  https://streamlit.io/gallery
+   ok     22.7%  https://streamlit.io/gallery
 20 of 20 everyday links are correct
 Saved reports/outside_test.json

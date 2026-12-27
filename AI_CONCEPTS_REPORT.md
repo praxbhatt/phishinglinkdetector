@@ -27,7 +27,7 @@ streamlit run app.py
 |------|----------------|-----------------------|-------|
 | 1 | Applications of AI | Cyber security: phishing detection | ✅ |
 | 1 | Intelligent agents, structure of agents (PEAS) | `agent.py` | ✅ |
-| 1 | Natural Language Processing | `nlp.py` (tokenization, keyword spotting) | ✅ basic |
+| 1 | Natural Language Processing | `nlp.py` (tokenization, keyword spotting), `text_model.py` (TF-IDF, learns from the letters) | ✅ |
 | 1 | AI techniques, advantages and limitations | ML + rules + fuzzy; data bias (section 5) | ✅ |
 | 2 | State space search, heuristic search | `tune_model.py` | ✅ |
 | 2 | Hill climbing, generate and test | `tune_model.py` | ✅ |
@@ -37,13 +37,13 @@ streamlit run app.py
 | 3 | Resolution | not used | ❌ |
 | 4 | Declarative knowledge, matching, conflict resolution | `expert_system.py` | ✅ |
 | 4 | Default / non-monotonic reasoning | `expert_system.py` ("SAFE by default") | ✅ |
-| 4 | Statistical reasoning | Random Forest probability, `train.py` | ✅ |
+| 4 | Statistical reasoning | probability of both models, `team.py` | ✅ |
 | 4 | Fuzzy logic | `fuzzy_logic.py` | ✅ |
 | 4 | Weak and strong filler structures | not used | ❌ |
 | 5 | Planning | not used | ❌ |
 | 5 | Basic types of data, exploring the structure of data | `explore_data.py` | ✅ |
 | 5 | Data quality and remediation, data preprocessing | `explore_data.py`, dataset fix, `StandardScaler` | ✅ |
-| 5 | Supervised learning | `train.py` (Random Forest) | ✅ |
+| 5 | Supervised learning | `train.py` (Random Forest), `text_model.py` (Logistic Regression), `team.py` (ensemble) | ✅ |
 | 5 | Unsupervised learning and its application | `clustering.py` (K-Means) | ✅ |
 | 6 | Expert system: architecture, knowledge base, inference engine | `expert_system.py` | ✅ |
 | 6 | Neural networks, activation functions, architectures | `neural_network.py` | ✅ |
@@ -62,12 +62,15 @@ data/urls.csv (31,206 real URLs, labelled, half safe and half phishing)
    │  features.py       → each URL becomes 18 numbers (feature engineering)
    │  tune_model.py     → hill climbing finds the best settings          (Unit 2)
    │  train.py          → Random Forest learns from 80% of websites, tested on 20% (Unit 5)
+   │  text_model.py     → the text reader learns from the letters        (Units 1, 5)
+   │  team.py           → both models together, final test               (Unit 5)
    │  neural_network.py → perceptron + MLP for comparison                (Unit 6)
    │  clustering.py     → K-Means groups URLs without labels             (Unit 5)
    ▼
 agent.py: an intelligent agent (Unit 1)
    PERCEIVE  features.py + nlp.py read the URL                           (Unit 1 NLP)
-   THINK     Random Forest + Neural Network + Expert System + Fuzzy Logic (Units 3, 4, 5, 6)
+   THINK     Random Forest + Text Reader decide (team.py)               (Units 1, 5)
+             Neural Network + Expert System + Fuzzy Logic: second opinion (Units 3, 4, 6)
    ACT       app.py shows Safe / Phishing, confidence, risk and advice
 ```
 
@@ -77,17 +80,17 @@ agent.py: an intelligent agent (Unit 1)
 
 ### 3.1 Intelligent agent: Unit 1 (`agent.py`)
 
-The whole detector is a class `PhishingAgent` (`agent.py:56`) with the three agent steps:
-`perceive()` (`agent.py:61`), `think()` (`agent.py:82`) and `act()` (`agent.py:99`).
+The whole detector is a class `PhishingAgent` (`agent.py:58`) with the three agent steps:
+`perceive()` (`agent.py:64`), `think()` (`agent.py:85`) and `act()` (`agent.py:107`).
 
-**PEAS description** (`agent.py:25`):
+**PEAS description** (`agent.py:27`):
 
 | | |
 |---|---|
 | **P**erformance | catch phishing links with few false alarms (accuracy, confusion matrix) |
 | **E**nvironment | URLs typed by the user (the web) |
 | **A**ctuators | the Safe / Phishing answer, confidence, risk level and advice on screen |
-| **S**ensors | `features.py` (18 numbers) and `nlp.py` (words in the URL) |
+| **S**ensors | `features.py` (18 numbers), `nlp.py` (words) and `text_model.py` (the letters of the URL) |
 
 **Type of agent:** a *learning agent*. Its "brain" was learned from data, not written by hand.
 
@@ -95,11 +98,11 @@ The whole detector is a class `PhishingAgent` (`agent.py:56`) with the three age
 ```text
 http://192.168.1.1/login@bank
    perceive: {'length': 29, 'dot_count': 3, 'has_https': 0, 'suspicious_word_count': 2, 'has_ip': 1, ...}  words: ['login', 'bank']
-   think:    forest 100.0% phishing (100/100 trees), neural net 100.0%, expert: PHISHING, fuzzy risk 90.0 HIGH
-   act:      PHISHING (100.0%) - Do not open this link or type a password on it.
+   think:    both together 99.9% phishing, text reader 99.9%, forest 100.0% (100/100 trees), neural net 100.0%, expert: PHISHING, fuzzy risk 90.0 HIGH
+   act:      PHISHING (99.9%) - Do not open this link or type a password on it.
 ```
 
-### 3.2 Natural Language Processing: Unit 1 (`nlp.py`)
+### 3.2 Natural Language Processing: Unit 1 (`nlp.py`, `text_model.py`)
 
 - **Tokenization** (`nlp.py:20`) cuts a URL into words.
 - **Keyword spotting** (`nlp.py:26`) finds words that phishing links often use (`nlp.py:12`).
@@ -110,6 +113,13 @@ http://paypal-secure-login-verify.com/account
    suspicious words: ['secure', 'login', 'verify', 'account']
 ```
 The expert system uses these words as a fact (`has_scary_words`), and the model uses their count as a feature.
+
+**The text reader** (`text_model.py`) learns from the letters, not from a list of words we wrote:
+1. It cuts the link into overlapping pieces of 2 to 4 letters (`login` → `lo`, `og`, `log`, `ogi`, `logi` ...).
+2. **TF-IDF** gives every piece a number: high if it is in this link but rare in other links.
+3. **Logistic Regression** learns a weight for each of 30,000 pieces (+ = phishing, - = safe).
+
+It can explain itself. The strongest pieces in `https://secure-login-update.xyz/verify` are `ogin`, `logi` and `upd`, all towards phishing.
 
 ### 3.3 Hill climbing search: Unit 2 (`tune_model.py`)
 
@@ -235,10 +245,21 @@ Feature importance: hyphen_count 0.159, length 0.104, name_hyphens 0.100, name_d
 ```
 Feature importance is **explainable AI**: it shows which clues the model trusts.
 
+**Two models together** (`team.py`): the Random Forest looks at numbers and the text reader looks at letters, so they make
+different mistakes. The app uses the average of both. **Proof** (`reports/team_output.txt`, same test links):
+```text
+                      accuracy   phishing caught   false alarms
+Random Forest alone     88.29%             86.4%           9.8%
+Text reader alone       92.35%             92.0%           7.3%
+Both together           93.59%             91.9%           4.7%
+```
+**One exception:** for well-known websites and official banks only the Random Forest is asked. The text reader learned that
+fakes copy names like "sbi", so it gave the real `sbi.bank.in` 83% phishing. It cannot know who owns a website.
+
 **The outside exam** (`outside_test.py`, `reports/outside_test_output.txt`) uses links from lists we did not train on:
 ```text
-OpenPhish:  83.9% of 5000 new phishing links caught
-Book links: 24.4% of 1843 safe links wrongly called phishing
+OpenPhish:  89.3% of 5000 new phishing links caught
+Book links: 18.8% of 1843 safe links wrongly called phishing
 Everyday links: 20 of 20 correct
 ```
 
@@ -285,7 +306,9 @@ MLP with relu     activation: 86.07%
 
 | Technique | Type | Accuracy |
 |-----------|------|----------|
-| Random Forest (100 trees) | supervised ML, ensemble | **88.29%** |
+| Random Forest + text reader (used by the app) | ensemble of two models | **93.59%** |
+| Text reader (letters) | NLP + supervised ML | 92.35% |
+| Random Forest (100 trees) | supervised ML, ensemble | 88.29% |
 | MLP neural network (tanh) | neural network | 86.58% |
 | Decision Tree (1 tree) | supervised ML | 85.59% |
 | Perceptron (1 neuron) | neural network | 77.31% |
@@ -294,7 +317,9 @@ MLP with relu     activation: 86.07%
 **Why the perceptron is weak:** one neuron can only draw **one straight line** between safe and phishing.
 The real boundary is not straight, so it needs hidden layers (MLP) or trees.
 
-**Why Random Forest wins:** our data is small and tabular (18 numbers per URL). Trees handle that very well,
+**Why the two together win:** they look at different things, so one can correct the other. False alarms fall by half.
+
+**Why Random Forest is best on the 18 numbers:** our data is small and tabular. Trees handle that very well,
 train in seconds and can explain themselves (feature importance).
 
 ---
@@ -302,9 +327,9 @@ train in seconds and can explain themselves (feature importance).
 ## 5. Limitations (honest)
 
 1. The model reads **only the URL text**, not the real website (no page content, no domain age).
-2. **Small, unknown websites are the weak point:** 24.4% of safe links from the books list were wrongly flagged. A small safe site and a new fake site can look the same from the text.
+2. **Small, unknown websites are the weak point:** 18.8% of safe links from the books list were wrongly flagged. A small safe site and a new fake site can look the same from the text.
 3. **The data is 50/50**, but real life has far more safe links, so the confidence is not a real-life probability. The "safe" links were not checked one by one.
-4. NLP is basic (tokens and keywords), not a language model.
+4. NLP is simple (words and small pieces of letters), not a language model. It does not understand the meaning.
 5. Search, planning and game topics (A*, minimax, alpha-beta) are not used, because they do not fit this problem.
 
 ---
@@ -312,11 +337,11 @@ train in seconds and can explain themselves (feature importance).
 ## 6. Viva questions and short answers
 
 1. **What type of AI is this?** Supervised machine learning (binary classification), plus an expert system, fuzzy logic and a neural network, all inside one intelligent agent.
-2. **Why Random Forest?** It is the best on our tabular data (88.29%), fast, and explainable through feature importance.
-3. **What is ensemble learning?** Many models (here decision trees) combine their answers. Together they are more accurate than one tree (88.29% vs 85.59%).
-4. **How is the confidence calculated?** It is the average probability from all trees (soft voting), using `predict_proba`.
+2. **Why Random Forest?** It is the best model on our 18 numbers (88.29%), fast, and explainable through feature importance. We add a text reader, because the numbers do not show the letters of the link.
+3. **What is ensemble learning?** Many models (here decision trees) combine their answers. The forest is better than one tree (88.29% vs 85.59%), and forest + text reader is better than each alone (93.59%).
+4. **How is the confidence calculated?** Each model gives a probability with `predict_proba` (for the forest it is the average of all trees). The app shows the average of the two models. For well-known websites it is only the forest.
 5. **Why split 80/20 by website?** To test on websites the model never saw. If the same website is in both parts, the model can just remember it (data leakage). This checks generalization and catches overfitting.
-6. **What does the confusion matrix tell you?** 301 false alarms and 434 missed phishing URLs. The missed ones are the dangerous mistake.
+6. **What does the confusion matrix tell you?** 145 false alarms and 257 missed phishing URLs (`team.py`). The missed ones are the dangerous mistake.
 7. **Where did you use search?** Hill climbing in `tune_model.py` found the best number of trees and depth, testing 19 of 42 states.
 8. **What is the weakness of hill climbing?** It can get stuck on a local maximum.
 9. **Forward vs backward chaining?** Forward goes from facts to the goal (data-driven). Backward goes from the goal to the facts (goal-driven). Both are in `expert_system.py`.
@@ -327,7 +352,7 @@ train in seconds and can explain themselves (feature importance).
 14. **What is backpropagation?** The network guesses, measures the error, sends the error backwards through the layers and adjusts the weights. Here the loss fell from 0.538 to 0.283.
 15. **Tell us a data problem you solved.** Our first model had 96% accuracy but called LinkedIn phishing. Most https links with a path in the data were phishing, and the same websites were in training and test. We balanced the data, split by website, and 19 of 20 everyday links became correct (before: 5 of 20). The last one, SBI's bank site, needed a rule: only real banks can get `.bank.in` and `.sbi`.
 16. **Why is the expert system worse than ML?** Humans can't write every pattern as rules. ML learns patterns from thousands of examples.
-17. **Why is 88% better than the old 96%?** The 96% was measured on websites the model already knew. 88% is measured on new websites, and the app is right much more often on real links.
+17. **Why is 93.59% better than the old 96%?** The 96% was measured on websites the model already knew. 93.59% is measured on new websites, and the app is right much more often on real links.
 18. **Describe your agent with PEAS.** See section 3.1.
 
 ---
@@ -345,6 +370,8 @@ train in seconds and can explain themselves (feature importance).
 | `explore_data.py` | data types, quality, structure | Unit 5 |
 | `tune_model.py` | hill climbing search for settings | Unit 2 |
 | `train.py` | Random Forest training and testing | Unit 5 |
+| `text_model.py` | text reader: learns from the letters of the link | Units 1, 5 |
+| `team.py` | both models together, and the final test | Unit 5 |
 | `neural_network.py` | perceptron and MLP with backpropagation | Unit 6 |
 | `clustering.py` | K-Means unsupervised learning | Unit 5 |
 | `expert_system.py` | rules, forward and backward chaining | Units 3, 4, 6 |

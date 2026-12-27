@@ -16,7 +16,7 @@ step in `reports/`. Then open the link that Streamlit shows (usually http://loca
 
 ## Put it online (free)
 
-The trained models (`model.pkl`, `nn_model.pkl`) are saved in this repo, so the app runs without training first.
+The trained models (`model.pkl`, `text_model.pkl`, `nn_model.pkl`) are saved in this repo, so the app runs without training first.
 
 1. Go to https://share.streamlit.io and sign in with GitHub.
 2. Click **Create app** and pick this repository.
@@ -31,7 +31,7 @@ Use Chrome or Edge to see the scroll animations.
 See **[AI_CONCEPTS_REPORT.md](AI_CONCEPTS_REPORT.md)** for the full list with code locations,
 results and viva answers. In short:
 
-- Unit 1: intelligent agent with PEAS (`agent.py`), NLP tokenization (`nlp.py`)
+- Unit 1: intelligent agent with PEAS (`agent.py`), NLP: tokenization (`nlp.py`) and a text reader that learns from the letters (`text_model.py`)
 - Unit 2: hill climbing search for the best model settings (`tune_model.py`)
 - Units 3 + 4: expert system with forward and backward chaining, default reasoning (`expert_system.py`), fuzzy logic (`fuzzy_logic.py`)
 - Unit 5: data types and quality (`explore_data.py`), supervised learning (`train.py`), unsupervised K-Means (`clustering.py`)
@@ -59,31 +59,32 @@ results and viva answers. In short:
 
 Screenshots and a short scroll video are in the `screenshots/` folder.
 
-## How it works (5 lines)
+## How it works (5 steps)
 
 1. `features.py` turns a URL into 18 numbers. Some are about the whole link (length, digits, https), most are about the
    website name (does it copy a brand? is it well known? hyphens, digits, ending).
 2. `train.py` does this for 31,206 real URLs in `data/urls.csv` (half safe, half phishing).
 3. It trains a Random Forest (settings found by hill climbing) on 80% of the websites and tests it on the other 20%.
-4. The trained model is saved as `model.pkl`.
-5. `app.py` loads the model, makes the 18 numbers for your URL, and shows the answer.
+4. `text_model.py` trains a second model, the text reader. It does not see the numbers, it learns from the letters of the link.
+5. `app.py` asks both models and shows the average of their answers (`team.py`). For well-known websites and official
+   banks it only asks the Random Forest, because the text reader cannot know who owns a website.
    If the text is not a link (like `x`), `check_link.py` stops it first and the app asks for a real link.
 
 ## Results
 
 | Test | Result |
 |------|--------|
-| Accuracy on 6,275 URLs from websites the model never saw | **88.29%** |
-| Phishing links caught in that test | 86.4% |
-| Safe links wrongly flagged in that test | 9.8% |
-| Phishing links caught from OpenPhish, a list we did not train on | 83.9% of 5,000 |
-| Safe links wrongly flagged from a programming books list we did not train on | 24.4% of 1,843 |
+| Accuracy on 6,275 URLs from websites the models never saw | **93.59%** |
+| Phishing links caught in that test | 91.9% |
+| Safe links wrongly flagged in that test | 4.7% |
+| Phishing links caught from OpenPhish, a list we did not train on | 89.3% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 18.8% of 1,843 |
 | Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
 
 \* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
 fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
 
-Other models on the same test: MLP neural network 86.58%, Decision Tree 85.59%, Perceptron 77.31%.
+Each model alone on the same test: text reader 92.35%, Random Forest 88.29%, MLP neural network 86.58%, Decision Tree 85.59%, Perceptron 77.31%.
 
 ## Why the accuracy went down from 96% (and why that is good)
 
@@ -92,7 +93,8 @@ The data taught it a wrong rule ("https + long link = phishing"), and the test c
 links came from the same websites as the training links. On our 20 everyday links it got only 5 right,
 and it wrongly flagged 84% of the book links.
 
-We fixed the data, added clues about the website name, and now test only on websites the model never saw.
+We fixed the data, added clues about the website name, and now test only on websites the model never saw. That gave an honest 88.29%.
+Later the text reader joined the Random Forest, and the same honest test went up to 93.59%.
 The number is lower, but it is honest and the app works much better. Details are in `data/SOURCE.md`.
 
 ## Known limits
@@ -100,4 +102,4 @@ The number is lower, but it is honest and the app works much better. Details are
 - The model reads only the text of the link, not the real website.
 - Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
   Portfolio sites on free hosting (like `name.vercel.app`) can be marked as phishing for this reason.
-- Safe login pages can look suspicious, and about 1 in 7 phishing links is missed. Never use this app as your only protection.
+- Safe login pages can look suspicious, and about 1 in 12 phishing links is missed in our test (1 in 9 on the OpenPhish list). Never use this app as your only protection.

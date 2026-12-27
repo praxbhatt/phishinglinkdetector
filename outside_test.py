@@ -19,7 +19,9 @@ import joblib
 import pandas as pd
 
 from features import website_of
-from load_data import load_urls, make_features
+from load_data import load_urls
+from team import team_answer
+from text_model import TEXT_MODEL_FILE
 
 EVERYDAY_LINKS = [
     "https://www.linkedin.com/feed/",
@@ -65,10 +67,10 @@ if __name__ == "__main__":
             print(f"Error: {path} is missing. See data/SOURCE.md for where to download it.")
             sys.exit(1)
 
-    model = joblib.load("model.pkl")["model"]
+    forest, text_model = joblib.load("model.pkl")["model"], joblib.load(TEXT_MODEL_FILE)
 
     def phishing_chance(links):
-        return model.predict_proba(make_features(links))[:, 1]
+        return team_answer(forest, text_model, links)["team"].to_numpy()
 
     seen = set(load_urls()["url"].map(website_of))
     phishing = read_unseen("raw/test_openphish.txt", seen)

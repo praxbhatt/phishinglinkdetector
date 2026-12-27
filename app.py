@@ -14,8 +14,9 @@ import streamlit as st
 
 from agent import PEAS, WARNING_RULES, load_agent
 from check_link import link_problem
-from features import FEATURE_NAMES, extract_features
+from features import FEATURE_NAMES
 from report_page import show_report
+from team import team_answer
 
 MODEL_FILE = "model.pkl"
 
@@ -25,10 +26,11 @@ st.set_page_config(page_title="Phishing Link Detector", page_icon="🔒", layout
 with open("style.css", encoding="utf-8") as css_file:
     st.markdown(f"<style>{css_file.read()}</style>", unsafe_allow_html=True)
 
-# Stop early if the model has not been trained yet.
-if not os.path.exists(MODEL_FILE):
-    st.error("model.pkl not found. Please run `python train.py` first.")
-    st.stop()
+# Stop early if a model has not been trained yet.
+for needed, script in [(MODEL_FILE, "train.py"), ("text_model.pkl", "text_model.py"), ("reports/team.json", "team.py")]:
+    if not os.path.exists(needed):
+        st.error(f"{needed} not found. Please run `python {script}` first.")
+        st.stop()
 
 
 # Load the model only once, then keep it in memory (faster).
@@ -53,6 +55,7 @@ def load_report(name):
 
 saved = load_model()
 model = saved["model"]
+team = load_report("team")      # test results of the Random Forest + text reader (team.py)
 agent = get_agent()
 
 # Simple text for each feature: icon, nice name, and why it matters.
@@ -107,7 +110,7 @@ def check_url():
 
 
 # ---------------------------------------------------------------- 1. Hero
-accuracy = saved["accuracy"] * 100
+accuracy = team["team"]["accuracy"] * 100       # both models together, as the app uses them
 
 # Green "code rain" for the background: 24 columns of 0s and 1s that fall down.
 # A fixed seed makes the columns look the same every time (it is only decoration).
@@ -141,8 +144,8 @@ st.html(f"""
       <a class="pill" href="#sec-check">Scan a link <i>now</i></a></div>
   </div>
   <div class="hero-title">Is this link <span class="hl">safe</span>,<br>or is it <span class="hl bad glitch" data-text="phishing">phishing</span>?</div>
-  <div class="hero-sub">Paste any link. A Random Forest model checks {len(FEATURE_NAMES)} clues in the URL
-  and tells you the answer with a confidence score.</div>
+  <div class="hero-sub">Paste any link. One AI model checks {len(FEATURE_NAMES)} clues, another one reads
+  the letters, and together they tell you the answer with a confidence score.</div>
   <div class="stats">
     <div class="stat"><div class="stat-value"><span class="count" style="--target:{int(accuracy)}"></span>.{int(round(accuracy % 1 * 100)):02d}%</div>
       <div class="stat-label">accuracy on websites it never saw</div></div>
@@ -181,7 +184,7 @@ if st.session_state.checked and not problem:
     # One full INTELLIGENT AGENT cycle: perceive -> think -> act (see agent.py)
     percept, thoughts, action = agent.run(url)
     values = percept["values"]
-    phishing_chance = thoughts["forest_chance"]
+    phishing_chance = thoughts["chance"]
     is_phishing = action["is_phishing"]
     confidence = action["confidence"]
     flags = thoughts["signs"]
@@ -226,6 +229,8 @@ if st.session_state.checked and not problem:
         lines.append(f"  {mark:5} {name:22} = {values[name]}")
     lines.append(f"> asking {model.n_estimators} decision trees to vote... "
                  f"{sum(thoughts['tree_votes'])} of {model.n_estimators} say phishing")
+    lines.append("> well-known website: the text reader is not asked" if thoughts["text_chance"] is None
+                 else f"> asking the text reader... {thoughts['text_chance'] * 100:.1f}% phishing")
     lines.append(f"> VERDICT: {'PHISHING' if is_phishing else 'SAFE'} ({confidence:.1f}% confidence)")
     term_rows = "".join(
         f'<div class="term-line{" warn" if "[!]" in line else ""}{" final " + kind if "VERDICT" in line else ""}" '
@@ -270,8 +275,8 @@ if st.session_state.checked and not problem:
         <div class="agent-step"><b>1. Perceive</b><br>Sensors (features.py, nlp.py) read the URL:
           {len(FEATURE_NAMES)} numbers + {len(percept['tokens'])} words</div>
         <div class="agent-arrow">➜</div>
-        <div class="agent-step"><b>2. Think</b><br>Random Forest, Neural Network, Expert System
-          and Fuzzy Logic give their opinions</div>
+        <div class="agent-step"><b>2. Think</b><br>Random Forest and Text Reader decide.
+          Neural Network, Expert System and Fuzzy Logic give a second opinion</div>
         <div class="agent-arrow">➜</div>
         <div class="agent-step"><b>3. Act</b><br>Shows <b>{'PHISHING' if is_phishing else 'SAFE'}</b>
           ({confidence:.1f}%) and advice</div>
@@ -289,8 +294,29 @@ if st.session_state.checked and not problem:
       <div class="ai-title">🌲 Random Forest: {sum(votes)} of {len(votes)} trees say phishing</div>
       <div class="votes">{vote_boxes}</div>
       <div class="ai-text">Each square is one decision tree (red = phishing, green = safe).
-        The confidence <b>{phishing_chance * 100:.1f}%</b> is the <b>average</b> of the trees' answers
+        The forest says <b>{thoughts["forest_chance"] * 100:.1f}%</b> phishing. That is the <b>average</b> of the trees' answers
         ("soft voting"), so it can differ a little from the plain vote count.</div>
+    </div>""")
+
+    # Text reader (the second learned model) and how both models make the final answer
+    if thoughts["text_chance"] is None:
+        reader_body = ("""<div class="ai-big good">not asked</div>
+          <div class="ai-text">This website is well known, or an official bank. The text reader learned that fakes copy
+            famous names, so it would also suspect the real one. Here the Random Forest decides alone.</div>""")
+    else:
+        pieces = "".join(f'<span class="tok{" bad" if push > 0 else ""}">{html.escape(piece)}</span>'
+                         for piece, push in thoughts["text_pieces"])
+        reader_body = f"""<div class="ai-big">{thoughts["text_chance"] * 100:.1f}% phishing</div>
+          <div class="ai-text">It cuts the link into small pieces of 2 to 4 letters and learned a weight for each one.
+            The strongest pieces in your link (red = towards phishing, others = towards safe):</div>
+          <div class="tokens">{pieces or '<i>no known pieces</i>'}</div>
+          <div class="ai-text"><b>Final answer</b> = average of both models:
+            ({thoughts["forest_chance"] * 100:.1f}% + {thoughts["text_chance"] * 100:.1f}%) / 2
+            = <b>{phishing_chance * 100:.1f}%</b> phishing.</div>"""
+    st.html(f"""
+    <div class="ai-box reveal"><span class="unit">Unit 1 + 5 · NLP · Supervised ML</span>
+      <div class="ai-title">🔤 Text reader: the letters of your link</div>
+      {reader_body}
     </div>""")
 
     # One tree's questions (a learned IF-THEN rule) - explanation
@@ -387,7 +413,7 @@ with st.container(key="reveal-play", border=True):
     play_url = ("https://" if secure else "http://") + ("" if before == "(none)" else before + ".") + name + ending
     play_url += "" if page == "(home page)" else "/" + page
     right.code(play_url, language=None, wrap_lines=True)
-    play_chance = model.predict_proba(pd.DataFrame([extract_features(play_url)], columns=FEATURE_NAMES))[0][1]
+    play_chance = team_answer(model, agent.text_model, [play_url])["team"][0]
     right.metric("Phishing chance", f"{play_chance * 100:.1f}%")
     right.progress(float(play_chance))
     right.markdown("**⚠️ Model says: Phishing**" if play_chance >= 0.5 else "**✅ Model says: Safe**")
@@ -413,7 +439,10 @@ concepts = [
     ("Unit 4", "🌫️ Fuzzy logic", "fuzzy_logic.py", "Fuzzification → fuzzy rules (min / max) → defuzzification."),
     ("Unit 5", "🧹 Data quality & preprocessing", "explore_data.py",
      f"{explore['rows']:,} rows, {explore['missing_values']} missing, {explore['duplicate_urls']} duplicates" if explore else "run explore_data.py"),
-    ("Unit 5", "🌲 Supervised learning", "train.py", f"Random Forest, 80/20 split by website, {accuracy:.2f}% test accuracy"),
+    ("Unit 5", "🌲 Supervised learning", "train.py", f"Random Forest, 80/20 split by website, {saved['accuracy'] * 100:.2f}% test accuracy"),
+    ("Unit 1 + 5", "🔤 NLP: text reader", "text_model.py",
+     f"TF-IDF on pieces of 2 to 4 letters + Logistic Regression, {team['text']['accuracy'] * 100:.2f}% test accuracy"),
+    ("Unit 5", "🤝 Ensemble: both together", "team.py", f"Average of the forest and the text reader, {accuracy:.2f}% test accuracy"),
     ("Unit 5", "🔍 Unsupervised learning", "clustering.py",
      f"K-Means made {clusters['k']} groups without labels" if clusters else "run clustering.py"),
     ("Unit 6", "📚 Expert system", "expert_system.py",
@@ -428,6 +457,8 @@ st.html('<div class="concepts">' + "".join(
 # Compare all models (supervised ML vs neural networks vs expert system)
 if nn:
     scores = dict(nn["model_accuracy"])
+    scores["Text reader (letters)"] = team["text"]["accuracy"]
+    scores["Forest + text reader (this app)"] = team["team"]["accuracy"]
     if es:
         scores["Expert System (rules only)"] = es["accuracy"]
     best_score = max(scores.values())
@@ -478,19 +509,20 @@ st.html(f"""
     <div class="step-text">For example http://192.168.1.1/login@bank</div></div>
   <div class="step reveal from-right" data-n="2"><div class="step-title">features.py turns it into {len(FEATURE_NAMES)} numbers</div>
     <div class="step-text">Some about the whole link (length, digits, https), most about the website name (brand copies, ending, hyphens).</div></div>
-  <div class="step reveal from-right" data-n="3"><div class="step-title">The Random Forest votes</div>
-    <div class="step-text">{model.n_estimators} decision trees each give their answer. The average of their answers is the confidence.</div></div>
+  <div class="step reveal from-right" data-n="3"><div class="step-title">Two models decide together</div>
+    <div class="step-text">A Random Forest ({model.n_estimators} decision trees) looks at the numbers. A text reader looks at the letters.
+      The average of both is the answer. For well-known websites only the forest decides.</div></div>
   <div class="step reveal from-right" data-n="4"><div class="step-title">You see the answer</div>
     <div class="step-text">Safe or Phishing, with the confidence in percent.</div></div>
 </div>
 """)
 
 # ---------------------------------------------------------------- 8. Model report
-m = saved["confusion_matrix"]
+m = team["team"]["confusion_matrix"]
 st.html(f"""
 <div class="section-title reveal" id="sec-report">📊 Model report</div>
-<div class="section-sub reveal">Tested on {saved['test_size']:,} URLs from websites the model never saw during training.
-  It caught {saved['caught'] * 100:.1f}% of the phishing links and wrongly flagged {saved['false_alarms'] * 100:.1f}% of the safe ones.</div>
+<div class="section-sub reveal">Tested on {team['test_size']:,} URLs from websites the models never saw during training.
+  Together they caught {team['team']['caught'] * 100:.1f}% of the phishing links and wrongly flagged {team['team']['false_alarms'] * 100:.1f}% of the safe ones.</div>
 <div class="matrix reveal">
   <div></div><div class="m-head">model said <b>Safe</b></div><div class="m-head">model said <b>Phishing</b></div>
   <div class="m-head">really <b>Safe</b></div>
@@ -527,7 +559,7 @@ bars = "".join(
     for name, score in importance
 )
 st.html('<div class="section-title reveal" style="font-size:1.3rem">Which clues matter most?</div>'
-        '<div class="section-sub reveal">How much the model used each clue (feature importance).</div>'
+        '<div class="section-sub reveal">How much the Random Forest used each clue (feature importance).</div>'
         f'<div class="bars reveal">{bars}</div>')
 
 # ---------------------------------------------------------------- 9. Project report & proof

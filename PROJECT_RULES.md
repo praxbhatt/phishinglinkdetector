@@ -28,6 +28,8 @@ No other libraries.
 - `features.py` - turns a URL into numbers (features)
 - `load_data.py` - reads the data, makes the features, splits by website
 - `train.py` - trains the model and saves `model.pkl`
+- `text_model.py` - the text reader: learns from the letters of the link, saves `text_model.pkl`
+- `team.py` - Random Forest + text reader answer together (the final answer), and the final test
 - `nlp.py` - URL tokenization and suspicious words (NLP)
 - `explore_data.py` - data types, data quality, structure of data
 - `tune_model.py` - hill climbing search for the best model settings
