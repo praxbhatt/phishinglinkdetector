@@ -1,0 +1,55 @@
+Rows: 31206
+Safe (0): 15603   Phishing (1): 15603
+Different websites: 20633
+Missing values: 0   Duplicate URLs: 0
+
+Types of data:
+   length                 numeric (count)
+   dot_count              numeric (count)
+   has_at                 binary (0 or 1)
+   has_https              binary (0 or 1)
+   digit_count            numeric (count)
+   hyphen_count           numeric (count)
+   path_depth             numeric (count)
+   suspicious_word_count  numeric (count)
+   php_page               binary (0 or 1)
+   has_ip                 binary (0 or 1)
+   name_length            numeric (count)
+   name_digits            numeric (count)
+   name_hyphens           numeric (count)
+   subdomain_count        numeric (count)
+   common_ending          binary (0 or 1)
+   free_hosting           binary (0 or 1)
+   brand_lookalike        binary (0 or 1)
+   well_known             binary (0 or 1)
+   label                  categorical target (0 = safe, 1 = phishing)
+
+Average value of each feature:
+label                   safe  phishing
+length                 66.39     64.00
+dot_count               1.88      2.46
+has_at                  0.00      0.00
+has_https               0.60      0.60
+digit_count             4.92      8.29
+hyphen_count            3.36      0.84
+path_depth              1.88      1.87
+suspicious_word_count   0.02      0.30
+php_page                0.01      0.16
+has_ip                  0.00      0.06
+name_length             9.59     12.17
+name_digits             0.12      1.77
+name_hyphens            0.05      0.43
+subdomain_count         0.13      0.38
+common_ending           0.94      0.72
+free_hosting            0.03      0.10
+brand_lookalike         0.00      0.11
+well_known              0.20      0.04
+
+Balance check (safe and phishing should be equal in every group):
+label             safe  phishing
+http home page    1560      1560
+http inner page   4644      4644
+https home page   2303      2303
+https inner page  7096      7096
+
+Saved reports/data_exploration.json
