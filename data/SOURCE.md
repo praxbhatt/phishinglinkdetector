@@ -82,7 +82,7 @@ then run `build_dataset.py`, `balance_free_hosting.py` and `add_login_pages.py`,
 
 | file | what it is |
 |------|------------|
-| `old_urls.csv` | first version: `git show fd053d9:data/urls.csv > raw/old_urls.csv` |
+| `old_urls.csv` | first version: `git show b000e5a:data/urls.csv > raw/old_urls.csv` |
 | `gdelt/*.zip` | GDELT files named `YYYYMMDDHHMMSS.gkg.csv.zip`, one every 9 days and 5 hours, starting 2025-01-03 01:00 (two were missing) |
 | `curated_links.txt` | all links from the four public lists, one per line |
 | `phishing_links.txt`, `phishing_domains.txt` | Phishing.Database active links and active domains |
