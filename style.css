@@ -571,13 +571,16 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
   .pill { padding: .8rem 1.3rem; font-size: .95rem; }
   .hero-title { margin-top: 2rem; }
   .hacker { width: 150vw; right: -45vw; top: 34vh; }
-  .timeline { height: 46px; bottom: 10px; }
+  /* Online, Streamlit puts its badge in the right corner below. So the dots stop before it. */
+  .timeline { height: 46px; bottom: 10px; left: 10px; right: 132px; width: auto; transform: none; padding: 0 14px; }
+  .tl-line { left: 25px; right: 25px; }
   .matrix { grid-template-columns: 80px 1fr 1fr; }
   .section-title { font-size: 1.6rem; }
   .eyebrow { font-size: .72rem; gap: .5rem; }
   .eyebrow i { width: 1.2rem; }
   .cells { grid-template-columns: repeat(6, 1fr); }
-  [data-testid="stLayoutWrapper"]:has(> .st-key-menu) { margin-left: 0; }      /* free space for the 3 dots of Streamlit */
+  [data-testid="stLayoutWrapper"]:has(> .st-key-menu) { top: 3.4rem; }         /* below the Fork button of Streamlit */
+  .heading { scroll-margin-top: 6.5rem; }
   .st-key-menu a { padding: .45rem .55rem; }
   .st-key-menu a p { font-size: .78rem; }
   .bar-row { grid-template-columns: 90px 1fr 48px; }
