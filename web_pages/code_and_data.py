@@ -25,22 +25,21 @@ GITHUB = "https://github.com/prax-23/phishinglinkdetector"
 
 # (name in data/link_sources.csv, what it is, what we may do with it, link)
 SOURCES = [
-    ("GDELT news index", "News pages from 77 different days in 2025 and 2026, and the links written inside them.",
-     "Open data", "https://www.gdeltproject.org"),
-    ("Hand-picked GitHub lists", "Good websites that people collected: public-apis, awesome-public-datasets, "
-     "hackernews-personal-blogs and lists.", "Free licences: MIT and CC0", "https://github.com/public-apis/public-apis"),
-    ("ISCX-URL2016", "Safe links from the University of New Brunswick, Canada (Mamun and others, 2016: "
+    ("GDELT news index", "The GDELT Project, a worldwide news database: news pages from 77 different days in 2025 and 2026, "
+     "and the links written inside them.", "Open data", "https://www.gdeltproject.org"),
+    ("PhishTank", "Run by Cisco Talos: phishing links that people reported and checked (May 2020).",
+     "Its terms allow free use, also for companies", "https://www.phishtank.com"),
+    ("ISCX-URL2016", "University of New Brunswick, Canada: safe links for research (Mamun and others, 2016: "
      "Detecting Malicious URLs Using Lexical Analysis).", "Free to use and share if you name the paper",
      "https://www.unb.ca/cic/datasets/url-2016.html"),
-    ("Developer portfolios", "Portfolio websites from the list developer-portfolios.",
-     "Public list without a licence. We copied only the links, and remove a link if its owner asks",
-     "https://github.com/emmabostian/developer-portfolios"),
-    ("Login and account pages", "Real login pages, from lists by Apple and by JustDeleteMe.",
+    ("Login and account pages", "Apple and JustDeleteMe: addresses of real login pages.",
      "Free licence: MIT", "https://github.com/apple/password-manager-resources"),
-    ("Phishing.Database", "Phishing links that were active in December 2026.",
+    ("Phishing.Database", "A security community: phishing links that were active in December 2026.",
      "Free licence: MIT", "https://github.com/Phishing-Database/Phishing.Database"),
-    ("PhishTank", "Phishing links that people reported and checked (May 2020).",
-     "Its terms allow free use, also for companies", "https://www.phishtank.com"),
+    ("Hand-picked GitHub lists", "Public lists of good websites: public-apis, awesome-public-datasets, "
+     "hackernews-personal-blogs and lists.", "Free licences: MIT and CC0", "https://github.com/public-apis/public-apis"),
+    ("Developer portfolios", "A public list of portfolio websites. We use only their addresses, nothing from the websites.",
+     "No licence given. We remove an address if its owner asks", "https://github.com/emmabostian/developer-portfolios"),
 ]
 
 
@@ -102,20 +101,20 @@ for file_name, title, text, script in MODELS:
 st.html(f'<div class="concepts">{boxes}</div>')
 
 # ---------------------------------------------------------------- 2. Sources
-st.html(big_title(2, 6, "SOURCES", "Every link has an address.",
-                  f"We did not write or invent any of the {len(data):,} links. They come from public lists, and we name every list. "
-                  "link_sources.py checked each link against these lists: not one is without a source."))
+st.html(big_title(2, 6, "SOURCES", "Public data. Our own model.",
+                  f"Every AI model needs data to learn from. We use {len(data):,} real links to train and test ours. We did not invent any of them: "
+                  "each one comes from a public list, and link_sources.py checked that."))
+st.html(f'<div class="ai-box"><div class="ai-title">What was made in this project, and what was not</div><div class="ai-text">'
+        f'<b>Made here:</b> the {len(FEATURE_NAMES)} clues, the training, both models, the tests and this website.<br>'
+        '<b>From outside:</b> the links from the lists below, free Python libraries (scikit-learn and others) and free fonts.</div></div>')
 count = data["source"].value_counts()
 st.html('<div class="concepts">' + "".join(
     f'<div class="concept reveal"><span class="unit">{data["label"][data["source"] == name].iloc[0]}</span>'
     f'<div class="ai-title">{name}</div><div class="ai-big">{count[name]:,}</div>'
     f'<div class="ai-text">{what}<br><b>{rule}.</b></div><code><a href="{link}" target="_blank">{link.split("//")[1]}</a></code></div>'
     for name, what, rule, link in SOURCES) + "</div>")
-st.html('<div class="ai-text">We downloaded ISCX-URL2016 and PhishTank through the GitHub project '
-        '<a href="https://github.com/shreyagopal/Phishing-Website-Detection-by-Machine-Learning-Techniques" target="_blank">'
-        'shreyagopal/Phishing-Website-Detection-by-Machine-Learning-Techniques</a>. We also use the 30,000 most visited websites '
-        'of the public Cisco Umbrella list, only for the clue "well known". The lists belong to their makers. '
-        f'More details: <a href="{GITHUB}/blob/main/data/SOURCE.md" target="_blank">data/SOURCE.md</a></div>')
+st.html('<div class="ai-box"><div class="ai-text">The clue "well known" uses one more public list: the 30,000 most visited websites, by Cisco Umbrella. '
+        f'More about the data: <a href="{GITHUB}/blob/main/data/SOURCE.md" target="_blank">data/SOURCE.md</a></div></div>')
 
 # ---------------------------------------------------------------- 3. All links
 st.html(big_title(3, 6, "ALL LINKS", f"{len(data):,} links. See each one.",
@@ -162,7 +161,7 @@ STEPS = [
     ("Test both together", "team.py", "def team_answer",
      f"On the {len(X_test):,} links that no model has seen, {team['team']['accuracy'] * 100:.2f}% of the answers are correct."),
 ]
-st.html(big_title(4, 6, "HOW IT LEARNED", "Six steps. Real code.", "The code below is read from the files of this project, not copied by hand."))
+st.html(big_title(4, 6, "HOW IT LEARNED", "Six steps. Real code.", "The code below is read live from the files of this project."))
 for number, (title, path, first_line, text) in enumerate(STEPS, start=1):
     with st.container(key=f"train-step-{number}", gap="small"):
         st.html(f'<div class="step reveal" data-n="{number}"><div class="step-title">{title}</div><div class="step-text">{text}</div></div>')

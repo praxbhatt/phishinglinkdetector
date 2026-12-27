@@ -9,11 +9,14 @@ Half are safe (0), half are phishing (1). No URL in it was made up.
 |-------|-----------------|----------------|
 | 0 safe | GDELT news index, 77 files from January 2025 to December 2026: news pages, and the links written inside them (most of the safe URLs) | open data, https://www.gdeltproject.org |
 | 0 safe | Links picked by hand for public lists: `public-apis/public-apis`, `awesomedata/awesome-public-datasets`, `outcoldman/hackernews-personal-blogs`, `jnv/lists` (many small websites) | MIT, CC0 |
-| 0 safe | 600 portfolio websites from the list `emmabostian/developer-portfolios`: https://github.com/emmabostian/developer-portfolios | public list, but it has **no licence**. We copied only the links, for a college project. If an owner asks, we remove the link |
+| 0 safe | 600 portfolio websites from the list `emmabostian/developer-portfolios`: https://github.com/emmabostian/developer-portfolios | public list, but it has **no licence**. We use only the addresses, for a college project. If an owner asks, we remove the link |
 | 0 safe | 300 login and account pages of smaller websites, from https://github.com/apple/password-manager-resources and https://github.com/jdm-contrib/jdm (JustDeleteMe) | MIT, MIT |
 | 0 safe | ISCX-URL2016 benign list, University of New Brunswick: https://www.unb.ca/cic/datasets/url-2016.html | from the first version |
-| 1 phishing | Phishing.Database, active links, copied 27 December 2026: https://github.com/Phishing-Database/Phishing.Database | MIT |
+| 1 phishing | Phishing.Database, active links, saved on 27 December 2026: https://github.com/Phishing-Database/Phishing.Database | MIT |
 | 1 phishing | PhishTank verified phishing URLs (May 2020): https://www.phishtank.com | from the first version |
+
+We got the ISCX-URL2016 and PhishTank files from a public GitHub project that keeps them:
+https://github.com/shreyagopal/Phishing-Website-Detection-by-Machine-Learning-Techniques. We took only these two data files, no code.
 
 `top_sites.txt` has the 30,000 most visited websites, from the Cisco Umbrella Top 1 Million list
 (https://s3-us-west-1.amazonaws.com/umbrella-static/index.html). It is used for the `well_known` clue, not as training URLs.
