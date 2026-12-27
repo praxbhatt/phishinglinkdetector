@@ -128,7 +128,7 @@ if st.session_state.checked and not problem:
     </div>
     """)
     with st.container(key="go-scan"):
-        st.page_link("web_pages/full_scan.py", label="Why this answer? See the full scan →")
+        st.page_link("web_pages/full_scan.py", label="Why this answer? Full scan →")
 
 # ---------------------------------------------------------------- 3. The way to the other pages
 st.html(big_title(2, 2, "MORE", "Want to know more?", "Each part of the project has its own page."))

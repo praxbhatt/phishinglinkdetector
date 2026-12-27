@@ -524,7 +524,7 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
     animation-name: zoom-in, zoom-out;
     animation-timing-function: linear; animation-fill-mode: both;
     animation-timeline: view(), view();
-    animation-range: entry 0% entry 100%, exit 0% exit 100%;
+    animation-range: entry 0% entry 60%, exit 0% exit 100%;      /* 60%: a long table is clear before you see all of it */
   }
   .from-left  { animation-name: reveal-left,  zoom-out; }
   .from-right { animation-name: reveal-right, zoom-out; }

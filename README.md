@@ -60,7 +60,14 @@ On every page:
   `[ brackets ]`, a strip of facts moves by, and buttons and boxes react to the mouse. The style is inspired by the Nekro
   website template; the code and the texts are our own.
 
-Screenshots and a short scroll video are in the `screenshots/` folder.
+Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-minute tour of all four pages:
+
+| Page | Screenshots |
+|---|---|
+| Home | 1, 2, 3, 4 (phone), 14 |
+| Full scan | 15, 5, 13, 9, 6 |
+| AI concepts | 16, 7, 8 |
+| Report | 17, 12, 10, 11 |
 
 ## How it works (5 steps)
 
