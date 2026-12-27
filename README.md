@@ -44,8 +44,9 @@ results and viva answers. In short:
 
 Four pages, with a menu at the top:
 
-- **Home** (`web_pages/home.py`): only what a visitor needs. Paste any link or tap one of 4 examples, and see
-  Safe or Phishing with an animated confidence ring and the warning signs.
+- **Home** (`web_pages/home.py`): only what a visitor needs. Paste any link or tap one of 6 examples (2 safe, 4 phishing),
+  and see Safe or Phishing with an animated confidence ring and the warning signs. **Test the AI** checks 10 real links at once,
+  from websites the AI never saw while it learned (`test_links.py`), and shows how many it got right and wrong.
 - **Full scan** (`web_pages/full_scan.py`): everything about the link you just checked. A "scan.log" terminal, 18 clue cards
   (warning signs first, in yellow), the questions one decision tree asked, every tree's vote, the neural network,
   expert system and fuzzy logic opinions, live forward and backward chaining, and a history of your checks.
@@ -67,7 +68,7 @@ Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-mi
 
 | Page | Screenshots |
 |---|---|
-| Home | 1, 2, 3, 4 (phone), 14 |
+| Home | 1, 2, 3, 4 (phone), 18 (test the AI), 14 |
 | Full scan | 15, 5, 13, 9, 6 |
 | AI concepts | 16, 7, 8 |
 | Report | 17, 12, 10, 11 |

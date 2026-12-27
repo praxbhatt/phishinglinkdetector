@@ -362,6 +362,18 @@ html, body { background: linear-gradient(120deg, var(--bg-1), var(--bg-2)); }
 .unit { display: inline-block; font: 700 .72rem "JetBrains Mono", monospace; letter-spacing: .5px;
   padding: .2rem .6rem; border-radius: 999px; background: rgba(0,230,118,.12); color: var(--good);
   margin-bottom: .5rem; }
+/* Home page: the names above the example links, and the list of the 10 tested links. */
+.group-name { font: 700 .85rem "JetBrains Mono", monospace; color: var(--muted); margin-top: .8rem; }
+.test-box { background: rgba(10,19,15,.92); border: 1px solid var(--line); border-radius: 22px; padding: 1.4rem; }
+.test-score { font: 800 1.8rem "JetBrains Mono", monospace; color: var(--text); margin-bottom: .3rem; }
+.test-row { display: flex; align-items: center; gap: .8rem; padding: .6rem 0; border-bottom: 1px solid var(--line);
+  animation: pop .4s ease-out both; }
+.test-row b { font-size: 1.2rem; }
+.test-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 500 .9rem "JetBrains Mono", monospace; }
+.test-row em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.test-row.ok b, .test-row.ok em { color: var(--good); }
+.test-row.wrong b, .test-row.wrong em { color: var(--bad); }
+.test-row + .ai-text { margin-top: 1rem; }
 .ai-title { font: 800 1.15rem "JetBrains Mono", monospace; color: var(--text); margin-bottom: .4rem; }
 .ai-text, .ai-sub { color: var(--muted); font-size: .92rem; margin-top: .3rem; }
 .ai-sub { margin-top: .9rem; }

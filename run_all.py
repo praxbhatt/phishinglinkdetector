@@ -14,6 +14,7 @@ STEPS = [
     ("train.py", "Unit 5: supervised learning (Random Forest)"),
     ("text_model.py", "Units 1 and 5: the text reader learns from the letters of the link"),
     ("team.py", "Unit 5: Random Forest + text reader together, final test"),
+    ("test_links.py", "Unit 5: a small exam with links the models never saw (for the Home page)"),
     ("neural_network.py", "Unit 6: perceptron + multilayer perceptron (backpropagation)"),
     ("clustering.py", "Unit 5: unsupervised learning (K-Means)"),
     ("expert_system.py", "Units 3, 4, 6: expert system, forward + backward chaining"),

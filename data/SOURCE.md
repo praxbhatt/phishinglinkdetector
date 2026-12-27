@@ -103,3 +103,9 @@ OpenPhish is for non-commercial use, so its links are **not** saved in this repo
 - Real life has far more safe links than phishing links. Our data is 50/50, so the confidence is not a real-life probability.
 - The Umbrella list ranks websites by visits, not by safety.
 - OpenPhish can be wrong too: it lists `web.axis.bank.in`, which is a real Axis Bank address. (It is not among the 5,000 links we tested.)
+
+## The exam on the Home page
+
+`test_links.csv` has 200 safe and 200 phishing links for the "Test the AI" part of the Home page. `test_links.py` picks them
+by chance from the test part of `urls.csv`, so no website in it was used for training. We left out links longer than
+60 characters, links with an email address inside, and `github.io` pages (students often make them under their own name).
