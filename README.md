@@ -74,20 +74,21 @@ Screenshots and a short scroll video are in the `screenshots/` folder.
 
 | Test | Result |
 |------|--------|
-| Accuracy on 6,197 URLs from websites the models never saw | **93.77%** |
-| Phishing links caught in that test | 93.6% |
-| Safe links wrongly flagged in that test | 6.1% |
-| Phishing links caught from OpenPhish, a list we did not train on | 87.6% of 5,000 |
-| Safe links wrongly flagged from a programming books list we did not train on | 24.2% of 1,875 |
-| Safe portfolio websites wrongly flagged (only websites we did not train on) | 17.3% of 1,083 |
-| Real login and account pages of well-known websites wrongly flagged | 4.0% of 784 |
-| Real login and account pages of other websites wrongly flagged | 57.8% of 934 |
+| Accuracy on 6,256 URLs from websites the models never saw | **93.14%** |
+| Phishing links caught in that test | 92.8% |
+| Safe links wrongly flagged in that test | 6.5% |
+| Phishing links caught from OpenPhish, a list we did not train on | 86.6% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 22.9% of 1,875 |
+| Safe portfolio websites wrongly flagged (only websites we did not train on) | 16.2% of 1,084 |
+| Real login and account pages of well-known websites wrongly flagged | 5.7% of 784 |
+| Real login and account pages of other websites wrongly flagged | 29.2% of 934 |
 | Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
 
 \* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
 fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
+Later `w3schools.com` was wrong once too. We fixed it with a rule for all well-known names (see "The login page fix").
 
-Each model alone on the same test: text reader 91.96%, Random Forest 87.78%, MLP neural network 85.74%, Decision Tree 84.99%, Perceptron 75.92%.
+Each model alone on the same test: text reader 91.21%, Random Forest 87.76%, MLP neural network 86.60%, Decision Tree 84.51%, Perceptron 69.23%.
 
 ## Why the accuracy went down from 96% (and why that is good)
 
@@ -98,11 +99,11 @@ and it wrongly flagged 84% of the book links.
 
 We fixed the data, added clues about the website name, and now test only on websites the model never saw. That gave an honest 88.29%.
 Later the text reader joined the Random Forest, and the same honest test went up to 93.59%.
-After the portfolio fix (next part) it was 94.70%, and after the login page fix it is 93.77%.
+After the portfolio fix (next part) it was 94.70%, and after the two login page fixes it is 93.14%.
 
-**Read it as "about 94%".** The model did not get worse with the login page fix. The fix changed which websites are in the
-test part, and some tests are easier than others. We checked this with 5 different splits: before and after the fix, the
-average is the same (93.8%), and one split can give anything from 93.4% to 94.4%.
+**Read it as "between 93% and 94%".** Every fix changes which websites are in the test part, and some tests are easier than
+others: one split can give anything from 92.9% to 94.4%. So we compared before and after each login page fix on
+the same splits. The average moved by only about 0.1 points, so the model did not really get worse.
 The number is lower, but it is honest and the app works much better. Details are in `data/SOURCE.md`.
 
 ## The portfolio fix
@@ -127,10 +128,16 @@ everywhere. But on a famous website these words are normal. Two changes in `feat
 
 On the same links, wrongly flagged login and account pages of well-known websites went from 35% to 4%.
 
+Login pages of **smaller** websites were the next problem: 58% were flagged, because almost all links with login words in our
+data were phishing. `add_login_pages.py` swapped in 300 real login and account pages. Now 29% are flagged.
+
+In the same step we found that a digit in a well-known name (`w3schools.com`) counted as a warning sign, like in `paypa1.com`.
+Now it does not count there. The price: a few more phishing links on well-known names with a digit get through.
+
 ## Known limits
 
 - The model reads only the text of the link, not the real website.
 - Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
   About 1 in 6 portfolio websites is still marked as phishing, most of them on their own domain name.
-- Login pages of smaller websites are often marked as phishing by mistake (58% in our test). They look just like fake ones.
-- About 1 in 16 phishing links is missed in our test (1 in 8 on the OpenPhish list). Never use this app as your only protection.
+- Login pages of smaller websites are still marked as phishing too often (29% in our test, for example HackerRank). They look just like fake ones.
+- About 1 in 14 phishing links is missed in our test (1 in 7 on the OpenPhish list). Never use this app as your only protection.

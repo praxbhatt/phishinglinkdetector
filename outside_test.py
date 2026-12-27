@@ -66,7 +66,7 @@ def read_unseen(path, seen_websites):
 
 if __name__ == "__main__":
     for path in ["raw/test_openphish.txt", "raw/test_book_links.txt", "raw/portfolios.txt",
-                 "raw/test_account_pages.txt"]:
+                 "raw/account_pages.txt"]:
         if not os.path.exists(path):
             print(f"Error: {path} is missing. See data/SOURCE.md for where to download it.")
             sys.exit(1)
@@ -84,9 +84,9 @@ if __name__ == "__main__":
     # Account pages: well-known websites and other websites, one score for each.
     # No link of these lists is in our data, but some famous websites are (like google.com).
     # That is fine here: the forest sees only numbers, never the name of the website.
-    famous = read_unseen("raw/test_account_pages.txt", set())
+    famous = read_unseen("raw/account_pages.txt", set())
     famous = famous[make_features(famous)["well_known"].to_numpy() == 1]
-    others = read_unseen("raw/test_account_pages.txt", seen)
+    others = read_unseen("raw/account_pages.txt", seen)
     others = others[make_features(others)["well_known"].to_numpy() == 0]
     caught = float((phishing_chance(phishing) >= 0.5).mean())
     false_alarms = float((phishing_chance(books) >= 0.5).mean())

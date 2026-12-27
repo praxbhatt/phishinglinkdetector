@@ -1,14 +1,16 @@
 # Where the data comes from
 
-`urls.csv` has 31,206 real URLs from 20,518 websites (columns `url`, `label`).
+`urls.csv` has 31,206 real URLs from 20,633 websites (columns `url`, `label`).
 Half are safe (0), half are phishing (1). No URL in it was made up.
-`build_dataset.py` builds it from the public lists below, and `balance_free_hosting.py` swaps in 1,200 links (see "The portfolio fix").
+`build_dataset.py` builds it from the public lists below, `balance_free_hosting.py` swaps in 1,200 links
+(see "The portfolio fix"), and `add_login_pages.py` swaps in 300 (see "The login pages").
 
 | label | original source | licence / note |
 |-------|-----------------|----------------|
 | 0 safe | GDELT news index, 77 files from January 2025 to December 2026: news pages, and the links written inside them (most of the safe URLs) | open data, https://www.gdeltproject.org |
 | 0 safe | Links picked by hand for public lists: `public-apis/public-apis`, `awesomedata/awesome-public-datasets`, `outcoldman/hackernews-personal-blogs`, `jnv/lists` (many small websites) | MIT, CC0 |
 | 0 safe | 600 portfolio websites from the list `emmabostian/developer-portfolios`: https://github.com/emmabostian/developer-portfolios | public list, but it has **no licence**. We copied only the links, for a college project. If an owner asks, we remove the link |
+| 0 safe | 300 login and account pages of smaller websites, from https://github.com/apple/password-manager-resources and https://github.com/jdm-contrib/jdm (JustDeleteMe) | MIT, MIT |
 | 0 safe | ISCX-URL2016 benign list, University of New Brunswick: https://www.unb.ca/cic/datasets/url-2016.html | from the first version |
 | 1 phishing | Phishing.Database, active links, copied 27 December 2026: https://github.com/Phishing-Database/Phishing.Database | MIT |
 | 1 phishing | PhishTank verified phishing URLs (May 2020): https://www.phishtank.com | from the first version |
@@ -65,10 +67,18 @@ The models called most portfolio websites phishing. Among https home pages we ha
 While choosing the numbers (600 links, weight 1.25) we looked at some websites of the other half too. We also checked
 287 portfolio websites we had never looked at: 14.3% were flagged, the same as in the full test (14.2%).
 
+## The login pages
+
+Almost all links with words like "login" or "account" in our data were phishing, so real login pages of smaller websites were
+flagged. `add_login_pages.py` swaps in 300 real ones. It works like the portfolio fix: same label, same group, never a website
+from the phishing list, and only one half of the websites. `outside_test.py` tests with the other half.
+We chose 300 with the first half only: more links did not help much more, and more phishing links with login words got through.
+A few portfolio links (13 of 600) were taken out again by this swap, because old safe links are picked by chance.
+
 ## Build it again
 
 `urls.csv` is already saved, so you do not need this. To rebuild, put these files in a folder called `raw/`,
-then run `build_dataset.py` and after it `balance_free_hosting.py`:
+then run `build_dataset.py`, `balance_free_hosting.py` and `add_login_pages.py`, in this order:
 
 | file | what it is |
 |------|------------|
@@ -78,7 +88,7 @@ then run `build_dataset.py` and after it `balance_free_hosting.py`:
 | `phishing_links.txt`, `phishing_domains.txt` | Phishing.Database active links and active domains |
 | `portfolios.txt` | all links in the README of `emmabostian/developer-portfolios`, one per line |
 | `umbrella_top_1m.zip` | the Cisco Umbrella list |
-| `test_account_pages.txt` | only for `outside_test.py`: real login and account pages, all links in `quirks/change-password-URLs.json` of https://github.com/apple/password-manager-resources and all `url` values in `_data/sites.json` of https://github.com/jdm-contrib/jdm (both MIT) |
+| `account_pages.txt` | real login and account pages, all links in `quirks/change-password-URLs.json` of https://github.com/apple/password-manager-resources and all `url` values in `_data/sites.json` of https://github.com/jdm-contrib/jdm (both MIT) |
 | `test_openphish.txt`, `test_book_links.txt` | only for `outside_test.py`: links from https://github.com/openphish/public_feed (August 2025 to December 2026) and https://github.com/EbookFoundation/free-programming-books (all links in the `.md` files of `books`, `courses`, `casts` and `more`) |
 
 `urls.csv` was made before we added the official bank endings and the 35 names above. Both change which links belong to the

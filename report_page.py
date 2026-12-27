@@ -117,6 +117,7 @@ def show_report(load_report):
           4. Tested only on websites the model never saw.<br>
           5. More real portfolio websites, because the model thought "free hosting = phishing".<br>
           6. Words like "login" do not count on well-known websites, because there they are normal.<br>
+          7. More real login pages of smaller websites, because the model had seen almost only fake ones.<br>
           The accuracy number is lower now, but it is honest. Sources: <code>data/SOURCE.md</code>.</div></div>
     </div>""")
 

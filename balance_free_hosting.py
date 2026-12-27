@@ -21,11 +21,14 @@ from features import split_url, website_of
 from load_data import DATA_FILE, load_urls, make_features
 
 HOW_MANY = 600
-NEEDED = ["raw/portfolios.txt", "raw/phishing_links.txt", "raw/phishing_domains.txt"]
-for path in NEEDED:
-    if not os.path.exists(path):
-        print(f"Error: {path} is missing. See data/SOURCE.md for where to download it.")
-        sys.exit(1)
+
+
+def check_files(paths):
+    """Stop with a message if a raw file is missing."""
+    for path in paths:
+        if not os.path.exists(path):
+            print(f"Error: {path} is missing. See data/SOURCE.md for where to download it.")
+            sys.exit(1)
 
 
 def read_lines(path):
@@ -51,35 +54,43 @@ def swap(data, new):
     return pd.concat([data, new], ignore_index=True)
 
 
-old_data = load_urls()
-data = make_table(old_data["url"], old_data["label"])
+def on_phishing_list(table):
+    """True for every link whose website is on the Phishing.Database domain list."""
+    known_bad = set(read_lines("raw/phishing_domains.txt"))
+    host = table["url"].map(lambda u: split_url(u)[1].split(":")[0].removeprefix("www."))
+    return host.isin(known_bad)
 
-# 1. Safe: real portfolio websites. One link per website, and never a website from a phishing list.
-portfolios = make_table([u for u in read_lines("raw/portfolios.txt") if u.startswith("http")], 0)
-if portfolios["url"].isin(data["url"]).sum() >= HOW_MANY:
-    print("The portfolio links are already in data/urls.csv. Nothing to do.")
-    sys.exit()
-known_bad = set(read_lines("raw/phishing_domains.txt"))
-host = portfolios["url"].map(lambda u: split_url(u)[1].split(":")[0].removeprefix("www."))
-portfolios = portfolios[~host.isin(known_bad) & ~portfolios["website"].isin(data["website"])]
-portfolios = portfolios.drop_duplicates("website")
-# Use only one half of the websites here. outside_test.py tests with the other half.
-portfolios = portfolios[portfolios["website"].map(lambda w: zlib.crc32(w.encode()) % 2 == 0)]
 
-# 2. Phishing: real phishing links on free hosting, at most 2 per website.
-phishing = make_table([u for u in read_lines("raw/phishing_links.txt") if u.startswith("http")], 1)
-phishing = phishing[(phishing["free_hosting"] == 1) & ~phishing["website"].isin(data["website"])]
-phishing = phishing.sample(frac=1, random_state=42)
-phishing = phishing[phishing.groupby("website").cumcount() < 2]
+if __name__ == "__main__":
+    check_files(["raw/portfolios.txt", "raw/phishing_links.txt", "raw/phishing_domains.txt"])
+    old_data = load_urls()
+    data = make_table(old_data["url"], old_data["label"])
 
-# 3. Swap them in and save.
-new = pd.concat([portfolios.sample(HOW_MANY, random_state=42), phishing.head(HOW_MANY)], ignore_index=True)
-data = swap(data, new)
-data[["url", "label"]].to_csv(DATA_FILE, index=False)
+    # 1. Safe: real portfolio websites. One link per website, and never a website from a phishing list.
+    portfolios = make_table([u for u in read_lines("raw/portfolios.txt") if u.startswith("http")], 0)
+    # (add_login_pages.py can take out a few of them again, so we do not ask for all 600)
+    if portfolios["url"].isin(data["url"]).sum() > HOW_MANY / 2:
+        print("The portfolio links are already in data/urls.csv. Nothing to do.")
+        sys.exit()
+    portfolios = portfolios[~on_phishing_list(portfolios) & ~portfolios["website"].isin(data["website"])]
+    portfolios = portfolios.drop_duplicates("website")
+    # Use only one half of the websites here. outside_test.py tests with the other half.
+    portfolios = portfolios[portfolios["website"].map(lambda w: zlib.crc32(w.encode()) % 2 == 0)]
 
-print(f"Swapped in {HOW_MANY} portfolio links and {HOW_MANY} phishing links on free hosting")
-print(f"Saved {DATA_FILE}: {len(data)} URLs from {data['website'].nunique()} websites\n")
-print("Links in every group (0 = safe, 1 = phishing):")
-names = {"0False": "http inner page", "0True": "http home page", "1False": "https inner page", "1True": "https home page"}
-print(pd.crosstab(data["group"].map(names), data["label"]))
-print("\nLinks on free hosting:", data[data["free_hosting"] == 1]["label"].value_counts().sort_index().to_dict())
+    # 2. Phishing: real phishing links on free hosting, at most 2 per website.
+    phishing = make_table([u for u in read_lines("raw/phishing_links.txt") if u.startswith("http")], 1)
+    phishing = phishing[(phishing["free_hosting"] == 1) & ~phishing["website"].isin(data["website"])]
+    phishing = phishing.sample(frac=1, random_state=42)
+    phishing = phishing[phishing.groupby("website").cumcount() < 2]
+
+    # 3. Swap them in and save.
+    new = pd.concat([portfolios.sample(HOW_MANY, random_state=42), phishing.head(HOW_MANY)], ignore_index=True)
+    data = swap(data, new)
+    data[["url", "label"]].to_csv(DATA_FILE, index=False)
+
+    print(f"Swapped in {HOW_MANY} portfolio links and {HOW_MANY} phishing links on free hosting")
+    print(f"Saved {DATA_FILE}: {len(data)} URLs from {data['website'].nunique()} websites\n")
+    print("Links in every group (0 = safe, 1 = phishing):")
+    names = {"0False": "http inner page", "0True": "http home page", "1False": "https inner page", "1True": "https home page"}
+    print(pd.crosstab(data["group"].map(names), data["label"]))
+    print("\nLinks on free hosting:", data[data["free_hosting"] == 1]["label"].value_counts().sort_index().to_dict())

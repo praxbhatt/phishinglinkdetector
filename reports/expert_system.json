@@ -100,8 +100,8 @@
       "logic": "CopiesBrand(x) → DeceptiveURL(x)"
     }
   ],
-  "accuracy": 0.617637633788374,
+  "accuracy": 0.6175735435493175,
   "phishing_caught": 3814,
   "phishing_total": 15603,
-  "false_alarms": 143
+  "false_alarms": 145
 }

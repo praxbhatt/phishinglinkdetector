@@ -73,7 +73,7 @@ FEATURE_INFO = {
     "php_page":              ("🐘", "Is a .php page", "Attackers often upload one .php page to a hacked site."),
     "has_ip":                ("🔢", "Has IP address", "Real websites use names, not raw numbers."),
     "name_length":           ("📐", "Name length", "Fake websites often have long names."),
-    "name_digits":           ("🔟", "Digits in name", "Real website names rarely have digits."),
+    "name_digits":           ("🔟", "Digits in name", "Real website names rarely have digits. Not counted in well-known names."),
     "name_hyphens":          ("🪢", "Hyphens in name", "Fake sites like paypal-secure-login use many."),
     "subdomain_count":       ("🪜", "Sub-domains", "paypal.login.evil.com really belongs to evil.com."),
     "common_ending":         ("🏁", "Common ending", "Like .com, .org or .in. Cheap endings are abused more."),
@@ -551,8 +551,8 @@ if outside:
         <div class="ai-text">on {outside['portfolio_links']:,} real portfolio websites we did not train on (it was 55% before we fixed the data)</div></div>
       <div class="ai-box reveal"><div class="ai-big good">{outside['famous_account_false_alarms'] * 100:.0f}% false alarms</div>
         <div class="ai-text">on {outside['famous_account_links']:,} real login and account pages of well-known websites (it was 35%)</div></div>
-      <div class="ai-box reveal from-right"><div class="ai-big bad">{outside['other_account_false_alarms'] * 100:.0f}% false alarms</div>
-        <div class="ai-text">on {outside['other_account_links']:,} real login and account pages of smaller websites. They look just like fake ones.</div></div>
+      <div class="ai-box reveal from-right"><div class="ai-big">{outside['other_account_false_alarms'] * 100:.0f}% false alarms</div>
+        <div class="ai-text">on {outside['other_account_links']:,} real login and account pages of smaller websites (it was 58%). They look just like fake ones.</div></div>
     </div>""")
 
 importance = sorted(saved["feature_importance"].items(), key=lambda pair: -pair[1])

@@ -182,6 +182,9 @@ def extract_features(url):
     text = f"{scheme}://{host}{path}"
     last_part = ending.split(".")[-1]
     is_ip = bool(IP_PATTERN.match(name))
+    known = is_well_known(host)
+    # Fakes use digits to copy a name (paypa1). In a well-known name, like w3schools.com, digits are normal.
+    name_digits = 0 if known else sum(ch.isdigit() for ch in ".".join(subdomains + [name]))
 
     return [
         len(text),                                          # long links can hide the real website
@@ -195,13 +198,13 @@ def extract_features(url):
         int(".php" in path.lower()),                        # attackers often upload one .php page to a hacked site
         int(is_ip),                                         # 192.168.1.1 instead of a name
         len(name),                                          # length of the main name
-        sum(ch.isdigit() for ch in ".".join(subdomains + [name])),
+        name_digits,                                        # paypa1 = 1, g00gle = 2
         ".".join(subdomains + [name]).count("-"),
         len(subdomains),                                    # a.b.site.com = 2
         int(last_part in COMMON_ENDINGS or len(last_part) == 2 or is_official_bank(host)),  # .com, .in ... or .xyz, .top
         int(ending in FREE_HOSTING),                        # anyone can make a site there
         int(copies_a_brand(host)),                          # paypa1.com, paypal-login.com
-        int(is_well_known(host)),                           # one of the 30,000 most visited websites, or an official bank
+        int(known),                                         # one of the 30,000 most visited websites, or an official bank
     ]
 
 
@@ -228,3 +231,9 @@ if __name__ == "__main__":
                  "https://sbi-login.my.id/", "https://sites.google.com/view/paypal-login"]:
         assert worrying_words(link), f"{link} can be made by anyone"
     print("Login page tests passed")
+
+    # Digits in the name: normal in a well-known name, a warning sign in an unknown one.
+    digits = FEATURE_NAMES.index("name_digits")
+    assert extract_features("https://www.w3schools.com/")[digits] == 0
+    assert extract_features("https://paypa1.com/login")[digits] == 1
+    print("Digit tests passed")

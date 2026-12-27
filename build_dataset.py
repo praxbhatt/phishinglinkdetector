@@ -9,6 +9,7 @@
 #
 # Run: python build_dataset.py   (needs the raw files in the raw/ folder)
 # Then: python balance_free_hosting.py
+# Then: python add_login_pages.py
 
 import glob
 import os
