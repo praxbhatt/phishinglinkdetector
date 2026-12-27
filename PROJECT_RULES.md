@@ -46,6 +46,7 @@ No other libraries.
 - `AI_CONCEPTS_REPORT.md` - which syllabus AI concepts are used, where, and their results
 - `report_page.py` - the "Project report & proof" part of the website
 - `app.py` - the Streamlit app
+- `text_effects.py` - the letters of the animated texts (titles that decode, typing words, moving strip)
 - `style.css` - the look and animations of the app (plain CSS)
 - `static/hacker.svg` - the hooded hacker (face made of green code) in the app background
 - `.streamlit/config.toml` - the app's dark theme

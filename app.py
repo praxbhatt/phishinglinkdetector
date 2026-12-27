@@ -17,6 +17,7 @@ from check_link import link_problem
 from features import FEATURE_NAMES
 from report_page import show_report
 from team import team_answer
+from text_effects import big_title, letters, moving_strip, scramble, small_title, typing
 
 MODEL_FILE = "model.pkl"
 
@@ -141,9 +142,10 @@ st.html(f"""
     <div class="brand"><div class="brand-big">PHISH<span>GUARD</span></div>
       <div class="brand-small">&gt; scan before you click<span class="cursor">_</span></div></div>
     <div class="hero-actions"><span class="badge-round">&gt;_</span>
-      <a class="pill" href="#sec-check">Scan a link <i>now</i></a></div>
+      <a class="pill" href="#sec-check" aria-label="Scan a link now"><span class="dot"></span>{letters("Scan a link now")}</a></div>
   </div>
-  <div class="hero-title">Is this link <span class="hl">safe</span>,<br>or is it <span class="hl bad glitch" data-text="phishing">phishing</span>?</div>
+  <div class="hero-title" role="heading" aria-level="1" aria-label="Is this link safe, or is it phishing?">Is this link<br>
+    {typing(["safe", "real", "trusted"])}<br>or is it <span class="hl bad glitch" data-text="phishing">phishing</span>?</div>
   <div class="hero-sub">Paste any link. One AI model checks {len(FEATURE_NAMES)} clues, another one reads
   the letters, and together they tell you the answer with a confidence score.</div>
   <div class="stats">
@@ -158,10 +160,14 @@ st.html(f"""
 </div>
 """)
 
+# Short facts for the moving strip. The numbers come from the trained models, not typed by hand.
+strip = moving_strip([f"{model.n_estimators} trees vote", f"{len(FEATURE_NAMES)} clues checked", "every letter read",
+                      f"{saved['total_urls']:,} real links", "2 models, 1 answer", "your link is never opened"])
+st.html(strip)
+
 
 # ---------------------------------------------------------------- 2. Check a URL
-st.html('<div class="section-title reveal" id="sec-check">🔍 Check a link</div>'
-        '<div class="section-sub reveal">Type a URL, or tap an example below.</div>')
+st.html(big_title(1, "CHECK A LINK", "Paste a link. See what it hides.", "Type a URL, or tap an example below.", "sec-check"))
 
 with st.container(key="reveal-check"):
     st.text_input("URL", key="url", placeholder="https://example.com", label_visibility="collapsed",
@@ -211,7 +217,7 @@ if st.session_state.checked and not problem:
         <div class="gauge-label">confidence</div></div></div>
       </div>
       <div style="flex:1 1 260px">
-        <div class="verdict {kind}">{word}</div>
+        <div class="verdict {kind}" aria-label="{word}">{scramble(word, start="now")}</div>
         <div class="result-url">{html.escape(url)}</div>
         <span class="chip">🎯 Phishing chance: {phishing_chance * 100:.1f}%</span>
         <span class="chip">🚩 Warning signs: {len(flags)} of {len(FEATURE_NAMES)}</span>
@@ -241,9 +247,9 @@ if st.session_state.checked and not problem:
             f'<b>scan.log</b></div>{term_rows}</div>')
 
     # ------------------------------------------------------------ 3. Feature cards
-    st.html('<div class="section-title reveal">🧩 What the model looked at</div>'
-            f'<div class="section-sub reveal">The {len(FEATURE_NAMES)} numbers made from this URL. '
-            'Yellow = a common warning sign, green = looks normal.</div>')
+    st.html(big_title(1, "WHAT THE MODEL LOOKED AT", f"One link. {len(FEATURE_NAMES)} clues.",
+                      f"The {len(FEATURE_NAMES)} numbers made from this URL. "
+                      "Yellow = a common warning sign, green = looks normal."))
     cards = []
     for i, name in enumerate(sorted(FEATURE_NAMES, key=lambda n: n not in flags)):      # warning signs first
         icon, nice_name, text = FEATURE_INFO[name]
@@ -261,9 +267,9 @@ if st.session_state.checked and not problem:
     st.html('<div class="cards">' + "".join(cards) + "</div>")
 
     # ------------------------------------------------------------ AI behind this answer
-    st.html('<div class="section-title reveal">🧠 The AI behind this answer</div>'
-            '<div class="section-sub reveal">Every AI technique in this project looked at your link. '
-            'The small tag on each box shows the syllabus unit.</div>')
+    st.html(big_title(1, "THE AI BEHIND THIS ANSWER", "Many opinions. One answer.",
+                      "Every AI technique in this project looked at your link. "
+                      "The small tag on each box shows the syllabus unit."))
 
     # Agent cycle (Unit 1)
     words = "".join(f'<span class="tok{" bad" if t in percept["suspicious_words"] else ""}">{html.escape(t)}</span>'
@@ -383,8 +389,8 @@ if st.session_state.checked and not problem:
 
 # ---------------------------------------------------------------- 4. History
 if st.session_state.history:
-    st.html('<div class="section-title reveal">🕘 Your checks</div>'
-            '<div class="section-sub reveal">Every URL you checked in this visit. Click a column to sort.</div>')
+    st.html(big_title(1, "YOUR CHECKS", "Every link you tested.",
+                      "Every URL you checked in this visit. Click a column to sort."))
     with st.container(key="reveal-history"):
         st.dataframe(
             pd.DataFrame(st.session_state.history),
@@ -400,9 +406,9 @@ if st.session_state.history:
             st.rerun()
 
 # ---------------------------------------------------------------- 5. Play with the model
-st.html('<div class="section-title reveal" id="sec-play">🎛️ Play with the model</div>'
-        '<div class="section-sub reveal">Build a "pretend" link piece by piece '
-        'and watch the model change its mind. Nothing is opened: it only reads the text.</div>')
+st.html(big_title(2, "PLAY WITH THE MODEL", "Change one piece. Watch it react.",
+                  'Build a "pretend" link piece by piece and watch the model change its mind. '
+                  "Nothing is opened: it only reads the text.", "sec-play"))
 with st.container(key="reveal-play", border=True):
     left, right = st.columns(2)
     name = left.selectbox("Website name", ["paypal", "paypa1", "paypal-secure", "github", "my-small-shop", "x7k2q9"])
@@ -419,9 +425,9 @@ with st.container(key="reveal-play", border=True):
     right.markdown("**⚠️ Model says: Phishing**" if play_chance >= 0.5 else "**✅ Model says: Safe**")
 
 # ---------------------------------------------------------------- 6. AI concepts used (proof)
-st.html('<div class="section-title reveal" id="sec-ai">🎓 AI concepts used in this project</div>'
-        '<div class="section-sub reveal">Each concept is real code in its own file. The numbers below come '
-        'from running those files (saved in the reports folder).</div>')
+st.html(big_title(3, "AI CONCEPTS USED", "Real AI. Real code.",
+                  "Each concept is real code in its own file. The numbers below come "
+                  "from running those files (saved in the reports folder).", "sec-ai"))
 
 nn = load_report("neural_network")
 es = load_report("expert_system")
@@ -467,9 +473,8 @@ if nn:
         f'<div class="bar" style="width:{score / best_score * 100:.1f}%"></div></div>'
         f'<div class="bar-val">{score * 100:.1f}%</div></div>'
         for name, score in sorted(scores.items(), key=lambda pair: -pair[1]))
-    st.html('<div class="ai-title reveal" style="margin-top:1.6rem">🏁 Which AI technique is most accurate?</div>'
-            '<div class="section-sub reveal">Same test URLs for every model (expert system: all URLs).</div>'
-            f'<div class="bars wide reveal">{rows}</div>')
+    st.html(small_title("🏁 Which AI technique is most accurate?", "Same test URLs for every model (expert system: all URLs).")
+            + f'<div class="bars wide reveal">{rows}</div>')
 
 with st.container(key="reveal-ai-charts"):
     chart_left, chart_right = st.columns(2)
@@ -484,10 +489,9 @@ if tuning:
     steps = "".join(f'<div class="climb-step" style="--i:{i}"><b>{p["accuracy"] * 100:.2f}%</b>'
                     f'<span>{p["trees"]} trees<br>depth {p["depth"]}</span></div>'
                     for i, p in enumerate(tuning["path"]))
-    st.html('<div class="ai-title reveal" style="margin-top:1.6rem">⛰️ Hill climbing path (tune_model.py)</div>'
-            '<div class="section-sub reveal">Each step moves to the best neighbour state. It stops at a peak '
-            '(maybe only a local peak – the known weakness of hill climbing).</div>'
-            f'<div class="climb reveal">{steps}</div>')
+    st.html(small_title("⛰️ Hill climbing path (tune_model.py)", "Each step moves to the best neighbour state. It stops at a peak "
+                        "(maybe only a local peak – the known weakness of hill climbing).")
+            + f'<div class="climb reveal">{steps}</div>')
 
 if clusters:
     groups = "".join(
@@ -495,15 +499,13 @@ if clusters:
         f'<div class="ai-big {"bad" if c["phishing_percent"] >= 50 else "good"}">{c["phishing_percent"]}% phishing</div>'
         f'<div class="ai-text">{c["size"]:,} URLs · avg length {c["feature_means"]["length"]} · '
         f'https {c["feature_means"]["has_https"]}</div></div>' for c in clusters["clusters"])
-    st.html('<div class="ai-title reveal" style="margin-top:1.6rem">🔍 Groups K-Means found WITHOUT labels</div>'
-            '<div class="section-sub reveal">The computer never saw safe/phishing labels here. We only peeked '
-            'afterwards to see what is inside each group.</div>'
-            f'<div class="concepts">{groups}</div>')
+    st.html(small_title("🔍 Groups K-Means found WITHOUT labels", "The computer never saw safe/phishing labels here. "
+                        "We only peeked afterwards to see what is inside each group.")
+            + f'<div class="concepts">{groups}</div>')
 
 # ---------------------------------------------------------------- 7. How it works
 st.html(f"""
-<div class="section-title reveal" id="sec-how">⚙️ How it works</div>
-<div class="section-sub reveal">From a link to an answer in 4 steps.</div>
+{big_title(4, "HOW IT WORKS", "From link to answer. Four steps.", "What happens after you click Check.", "sec-how")}
 <div class="steps">
   <div class="step reveal from-right" data-n="1"><div class="step-title">You paste a URL</div>
     <div class="step-text">For example http://192.168.1.1/login@bank</div></div>
@@ -520,9 +522,10 @@ st.html(f"""
 # ---------------------------------------------------------------- 8. Model report
 m = team["team"]["confusion_matrix"]
 st.html(f"""
-<div class="section-title reveal" id="sec-report">📊 Model report</div>
-<div class="section-sub reveal">Tested on {team['test_size']:,} URLs from websites the models never saw during training.
-  Together they caught {team['team']['caught'] * 100:.1f}% of the phishing links and wrongly flagged {team['team']['false_alarms'] * 100:.1f}% of the safe ones.</div>
+{big_title(5, "MODEL REPORT", "Tested on websites it never saw.",
+  f"Tested on {team['test_size']:,} URLs from websites the models never saw during training. Together they caught "
+  f"{team['team']['caught'] * 100:.1f}% of the phishing links and wrongly flagged {team['team']['false_alarms'] * 100:.1f}% of the safe ones.",
+  "sec-report")}
 <div class="matrix reveal">
   <div></div><div class="m-head">model said <b>Safe</b></div><div class="m-head">model said <b>Phishing</b></div>
   <div class="m-head">really <b>Safe</b></div>
@@ -537,8 +540,7 @@ st.html(f"""
 outside = load_report("outside_test")
 if outside:
     st.html(f"""
-    <div class="section-title reveal" style="font-size:1.3rem">The outside exam</div>
-    <div class="section-sub reveal">Real links that are not in our dataset (outside_test.py).</div>
+    {small_title("The outside exam", "Real links that are not in our dataset (outside_test.py).")}
     <div class="ai-grid">
       <div class="ai-box reveal from-left"><div class="ai-big good">{outside['everyday_correct']} of {outside['everyday_links']}</div>
         <div class="ai-text">everyday links (LinkedIn, GitHub, YouTube ...) are correct</div></div>
@@ -564,12 +566,25 @@ bars = "".join(
     f'<div class="bar-val">{score * 100:.1f}%</div></div>'
     for name, score in importance
 )
-st.html('<div class="section-title reveal" style="font-size:1.3rem">Which clues matter most?</div>'
-        '<div class="section-sub reveal">How much the Random Forest used each clue (feature importance).</div>'
-        f'<div class="bars reveal">{bars}</div>')
+st.html(small_title("Which clues matter most?", "How much the Random Forest used each clue (feature importance).")
+        + f'<div class="bars reveal">{bars}</div>')
 
 # ---------------------------------------------------------------- 9. Project report & proof
 show_report(load_report)
+
+# ---------------------------------------------------------------- 10. Last banner
+# The small squares in the background light up under the mouse.
+st.html(strip)
+st.html(f"""
+<div class="final"><div class="cells">{"<i></i>" * 72}</div>
+  <div class="final-box">
+    <div class="final-small">It only reads the text of the link</div>
+    <div class="final-title" role="heading" aria-level="2" aria-label="Got a strange link? Scan it before you click.">Got a strange link?<br>
+      {typing(["Scan it", "Check it", "Test it"])}<br>before you click.</div>
+    <a class="pill" href="#sec-check" aria-label="Scan a link now"><span class="dot"></span>{letters("Scan a link now")}</a>
+  </div>
+</div>
+""")
 
 st.html('<div class="footer">🎓 Student project · The model only reads the URL text, '
         'not the real website. Always be careful with links, even if they show Safe.</div>')

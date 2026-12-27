@@ -404,3 +404,4 @@ train in seconds and can explain themselves (feature importance).
 | `run_all.py` | runs everything in order and saves proof in `reports/` | – |
 | `report_page.py` | the report and proof part of the website | – |
 | `app.py`, `style.css` | the website (shows every concept live) | – |
+| `text_effects.py` | the letters of the animated texts (not AI, only the look) | – |

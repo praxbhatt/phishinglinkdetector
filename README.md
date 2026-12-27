@@ -56,6 +56,9 @@ results and viva answers. In short:
   the expert system knowledge base, and a fuzzy logic playground.
 - Scroll animations (Chrome and Edge): the hooded hacker face in the background zooms in and turns red, then zooms back out, sections zoom in
   as they appear, and a dot timeline at the bottom fills up. Click a dot to jump to a section.
+- Text animations (`text_effects.py` + `style.css`, no extra library): titles "decode" from random signs, words are typed in
+  `[ brackets ]`, a strip of facts moves by, and buttons and boxes react to the mouse. The style is inspired by the Nekro
+  website template; the code and the texts are our own.
 
 Screenshots and a short scroll video are in the `screenshots/` folder.
 

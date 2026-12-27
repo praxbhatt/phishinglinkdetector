@@ -9,6 +9,7 @@ import streamlit as st
 
 from expert_system import RULES
 from fuzzy_logic import fuzzy_risk
+from text_effects import big_title, small_title
 
 # ---------------------------------------------------------------- Syllabus coverage
 # (unit, topic, where in the project, used?)
@@ -38,17 +39,15 @@ SYLLABUS = [
     ("6", "Perceptron, MLP with backpropagation", "neural_network.py", "yes"),
 ]
 
-def section(title, sub, anchor=None):
-    anchor_attr = f' id="{anchor}"' if anchor else ""
-    st.html(f'<div class="ai-title reveal" style="margin-top:2rem; font-size:1.3rem"{anchor_attr}>{title}</div>'
-            f'<div class="section-sub reveal">{sub}</div>')
+def section(title, sub):
+    st.html(small_title(title, sub))
 
 
 def show_report(load_report):
     """Draw the whole report part of the website. load_report(name) reads reports/<name>.json."""
-    st.html('<div class="section-title reveal" id="sec-proof">📘 Project report &amp; proof</div>'
-            '<div class="section-sub reveal">Which syllabus topics are used, the data, the data fix, '
-            'the knowledge base and a fuzzy logic playground.</div>')
+    st.html(big_title(6, "PROJECT REPORT & PROOF", "Every number has proof.",
+                      "Which syllabus topics are used, the data, the data fix, "
+                      "the knowledge base and a fuzzy logic playground.", "sec-proof"))
 
     # ------------------------------------------------------------ 1. Syllabus coverage
     used = sum(1 for row in SYLLABUS if row[3] != "no")
