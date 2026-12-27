@@ -51,6 +51,7 @@ Five pages, with a menu at the top:
 - **Home** (`web_pages/home.py`): only what a visitor needs. Paste any link or tap one of 6 examples (2 safe, 4 phishing),
   and see Safe or Phishing with an animated confidence ring and the warning signs. **Test the AI** checks 10 real links at once,
   from websites the AI never saw while it learned (`test_links.py`), and shows how many it got right and wrong.
+  Yellow means "click here": only the link checker and the way to it are yellow. On a phone, each box at the end shows a small picture of its page.
 - **Full scan** (`web_pages/full_scan.py`): everything about the link you just checked. A "scan.log" terminal, 18 clue cards
   (warning signs first, in yellow), the questions one decision tree asked, every tree's vote, the neural network,
   expert system and fuzzy logic opinions, live forward and backward chaining, and a history of your checks.
