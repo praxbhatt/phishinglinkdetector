@@ -5,13 +5,15 @@ with a confidence in percent.
 
 ## How to run
 
+You need **Python 3.12 or newer** (scikit-learn 1.10 does not install on older versions).
+
 ```bash
 pip install -r requirements.txt
 python run_all.py
 streamlit run app.py
 ```
 
-`run_all.py` runs every AI step in order (about 30 seconds) and saves the proof of each
+`run_all.py` runs every AI step in order (less than a minute) and saves the proof of each
 step in `reports/`. Then open the link that Streamlit shows (usually http://localhost:8501).
 
 ## Put it online (free)
@@ -21,6 +23,7 @@ The trained models (`model.pkl`, `text_model.pkl`, `nn_model.pkl`) are saved in 
 1. Go to https://share.streamlit.io and sign in with GitHub.
 2. Click **Create app** and pick this repository.
 3. Set the branch (`main` after the pull request is merged) and the main file `app.py`.
+   Keep Python 3.12 under **Advanced settings** (it is the default).
 4. Click **Deploy**. After 2–3 minutes you get a link like `https://<name>.streamlit.app`.
 
 `requirements.txt` pins the library versions, so the online server loads the same models that were trained here.
