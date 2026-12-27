@@ -11,14 +11,13 @@
 import json
 import os
 
-import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 
-from features import FEATURE_NAMES, extract_features
+from load_data import load_urls, make_features
 
-data = pd.read_csv("data/urls.csv")
-X = pd.DataFrame([extract_features(url) for url in data["url"]], columns=FEATURE_NAMES)
+data = load_urls()
+X = make_features(data["url"])
 X_scaled = StandardScaler().fit_transform(X)   # same scale for every feature
 
 # 1. Elbow method: try K = 1..8 and look at the "inertia" (how spread out the groups are).

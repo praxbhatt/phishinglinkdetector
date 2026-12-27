@@ -90,10 +90,18 @@
       ],
       "then": "PHISHING",
       "logic": "DeceptiveURL(x) → Phishing(x)"
+    },
+    {
+      "id": "R12",
+      "if": [
+        "copies_brand"
+      ],
+      "then": "deceptive_url",
+      "logic": "CopiesBrand(x) → DeceptiveURL(x)"
     }
   ],
-  "accuracy": 0.7656654536237394,
-  "phishing_caught": 2910,
-  "phishing_total": 14855,
-  "false_alarms": 998
+  "accuracy": 0.620457604306864,
+  "phishing_caught": 3957,
+  "phishing_total": 15603,
+  "false_alarms": 198
 }

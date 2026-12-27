@@ -11,7 +11,7 @@ python run_all.py
 streamlit run app.py
 ```
 
-`run_all.py` runs every AI step in order (about 25 seconds) and saves the proof of each
+`run_all.py` runs every AI step in order (about 30 seconds) and saves the proof of each
 step in `reports/`. Then open the link that Streamlit shows (usually http://localhost:8501).
 
 ## Put it online (free)
@@ -44,14 +44,14 @@ results and viva answers. In short:
 - A big result card with an animated confidence ring.
 - A "scan.log" terminal that types out the real scan, line by line.
 - The questions one decision tree asked about your link (a learned IF–THEN rule).
-- 7 "clue" cards that show what the model looked at, with warning signs in yellow.
+- 18 "clue" cards that show what the model looked at, with warning signs first, in yellow.
 - A history table of every link you checked (sortable).
-- "Play with the model": sliders to build a pretend URL and see the answer change live.
+- "Play with the model": build a pretend link piece by piece and see the answer change live.
 - "The AI behind this answer": the agent cycle, NLP tokens, every tree's vote, the neural network,
   expert system and fuzzy logic opinions, and live forward and backward chaining traces.
 - "AI concepts used": every syllabus concept with its file and real results (model comparison,
   backpropagation loss curve, K-Means groups, hill climbing path).
-- A model report: confusion matrix and which clues matter most.
+- A model report: confusion matrix, the outside exam, and which clues matter most.
 - "Project report & proof" (`report_page.py`): syllabus coverage table, data exploration, the data fix story,
   the expert system knowledge base, and a fuzzy logic playground.
 - Scroll animations (Chrome and Edge): the hooded hacker face in the background zooms in and turns red, then zooms back out, sections zoom in
@@ -61,23 +61,39 @@ Screenshots and a short scroll video are in the `screenshots/` folder.
 
 ## How it works (5 lines)
 
-1. `features.py` turns a URL into 7 numbers: length, dots, @, https, IP address, digits, hyphens.
-2. `train.py` does this for 55,233 real URLs in `data/urls.csv` (0 = safe, 1 = phishing).
-3. It trains a Random Forest (settings found by hill climbing) on 80% of the URLs and tests it on the other 20%.
+1. `features.py` turns a URL into 18 numbers. Some are about the whole link (length, digits, https), most are about the
+   website name (does it copy a brand? is it well known? hyphens, digits, ending).
+2. `train.py` does this for 31,206 real URLs in `data/urls.csv` (half safe, half phishing).
+3. It trains a Random Forest (settings found by hill climbing) on 80% of the websites and tests it on the other 20%.
 4. The trained model is saved as `model.pkl`.
-5. `app.py` loads the model, makes the 7 numbers for your URL, and shows the answer.
+5. `app.py` loads the model, makes the 18 numbers for your URL, and shows the answer.
 
 ## Results
 
-- Test accuracy: **96.11%** (on 11,047 URLs the model never saw).
-- Compared on the same test URLs: Decision Tree 95.58%, MLP neural network 94.57%, Perceptron 71.33%.
-  The rule-only expert system scored 76.57%.
-- `https://google.com` → Safe (99.3%). `http://192.168.1.1/login@bank` → Phishing (100%).
-- Data sources are listed in `data/SOURCE.md`.
+| Test | Result |
+|------|--------|
+| Accuracy on 6,275 URLs from websites the model never saw | **88.29%** |
+| Phishing links caught in that test | 86.4% |
+| Safe links wrongly flagged in that test | 9.8% |
+| Phishing links caught from OpenPhish, a list we did not train on | 83.9% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 24.4% of 1,685 |
+| Everyday links (LinkedIn, GitHub, YouTube ...) | 19 of 20 correct |
 
-## Known limit
+Other models on the same test: MLP neural network 86.58%, Decision Tree 85.59%, Perceptron 77.31%.
 
-The model only sees 7 simple numbers, not the real website.
-Long https links on safe sites (for example a Google search link) can still be
-marked as phishing, because few safe URLs in the data look like that.
-See `data/SOURCE.md` for details.
+## Why the accuracy went down from 96% (and why that is good)
+
+The first version had 96.11% accuracy, but it called normal LinkedIn, GitHub and YouTube links phishing.
+The data taught it a wrong rule ("https + long link = phishing"), and the test could not show it, because the test
+links came from the same websites as the training links. On our 20 everyday links it got only 5 right,
+and it wrongly flagged 84% of the book links.
+
+We fixed the data, added clues about the website name, and now test only on websites the model never saw.
+The number is lower, but it is honest and the app works much better. Details are in `data/SOURCE.md`.
+
+## Known limits
+
+- The model reads only the text of the link, not the real website.
+- Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
+  Portfolio sites on free hosting (like `name.vercel.app`) can be marked as phishing for this reason.
+- Safe login pages can look suspicious, and about 1 in 7 phishing links is missed. Never use this app as your only protection.

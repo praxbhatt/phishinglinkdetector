@@ -8,7 +8,7 @@
 #   Brain     : Random Forest (learned), Neural Network (learned),
 #               Expert System (rules), Fuzzy Logic (risk level)
 #   Actuator  : the answer shown on screen (Safe / Phishing + advice)
-# Type: a LEARNING agent (its brain was learned from 55,233 examples),
+# Type: a LEARNING agent (its brain was learned from thousands of real examples),
 #       it is also "model-based": it uses saved models, not just one fixed rule.
 
 import os
@@ -26,18 +26,30 @@ PEAS = {
     "Performance": "catch phishing links, few false alarms (accuracy, confusion matrix)",
     "Environment": "URLs typed by the user (the web)",
     "Actuators": "the Safe / Phishing answer, confidence, risk level and advice on screen",
-    "Sensors": "features.py (7 numbers) and nlp.py (words in the URL)",
+    "Sensors": "features.py (18 numbers) and nlp.py (words in the URL)",
 }
 
-# Warning-sign rules of thumb used to count "signs" for the fuzzy logic.
+# Warning-sign rules of thumb. They explain the answer and feed the fuzzy logic.
+# The real decision is made by the model, not by these rules.
 WARNING_RULES = {
-    "length": lambda v: v > 75,
-    "dot_count": lambda v: v >= 4,
+    "length": lambda v: v > 100,
+    "dot_count": lambda v: v >= 5,
     "has_at": lambda v: v == 1,
     "has_https": lambda v: v == 0,
+    "digit_count": lambda v: v >= 15,
+    "hyphen_count": lambda v: v >= 12,
+    "path_depth": lambda v: v >= 6,
+    "suspicious_word_count": lambda v: v >= 1,
+    "php_page": lambda v: v == 1,
     "has_ip": lambda v: v == 1,
-    "digit_count": lambda v: v >= 5,
-    "hyphen_count": lambda v: v >= 2,
+    "name_length": lambda v: v >= 20,
+    "name_digits": lambda v: v >= 1,
+    "name_hyphens": lambda v: v >= 1,
+    "subdomain_count": lambda v: v >= 2,
+    "common_ending": lambda v: v == 0,
+    "free_hosting": lambda v: v == 1,
+    "brand_lookalike": lambda v: v == 1,
+    "well_known": lambda v: v == 0,
 }
 
 
@@ -110,7 +122,7 @@ def load_agent():
 
 if __name__ == "__main__":
     agent = load_agent()
-    for test_url in ["https://google.com", "http://192.168.1.1/login@bank"]:
+    for test_url in ["https://www.linkedin.com/feed/", "http://192.168.1.1/login@bank", "https://paypa1.com/login"]:
         percept, thoughts, action = agent.run(test_url)
         print(test_url)
         print(f"   perceive: {percept['values']}  words: {percept['suspicious_words']}")

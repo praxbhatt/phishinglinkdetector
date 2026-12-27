@@ -290,6 +290,7 @@ table.syllabus.small { font-size: .85rem; border: 1px solid var(--line); border-
 .status.no { background: rgba(255,77,94,.12); color: var(--bad); }
 
 .cmp-row { display: grid; grid-template-columns: 110px 1fr 96px; gap: .6rem; align-items: center; margin: .45rem 0; }
+.cmp-row .bar-name { font-size: .72rem; overflow-wrap: anywhere; }  /* long clue names must not cover the bars */
 .cmp-bar { height: 7px; border-radius: 0 4px 4px 0; margin: 2px 0; transform-origin: left; animation: grow-bar 1s ease-out both; }
 .cmp-bar.s, .key.s { background: var(--good); }
 .cmp-bar.p, .key.p { background: var(--bad); }

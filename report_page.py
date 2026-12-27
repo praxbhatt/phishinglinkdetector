@@ -70,6 +70,7 @@ def show_report(load_report):
         chips = (f'<span class="chip">🗄️ {explore["rows"]:,} URLs</span>'
                  f'<span class="chip">✅ {explore["safe"]:,} safe</span>'
                  f'<span class="chip">⚠️ {explore["phishing"]:,} phishing</span>'
+                 f'<span class="chip">🌐 {explore["websites"]:,} websites</span>'
                  f'<span class="chip">❓ {explore["missing_values"]} missing values</span>'
                  f'<span class="chip">♊ {explore["duplicate_urls"]} duplicates</span>')
         types = "".join(f'<tr><td><code>{name}</code></td><td>{kind}</td></tr>'
@@ -90,26 +91,31 @@ def show_report(load_report):
             <div><div class="ai-sub"><b>Average value:</b> <span class="key s"></span> safe
               <span class="key p"></span> phishing</div>{compare}</div>
           </div>
-          <div class="ai-text">💡 Insight: safe URLs have MORE hyphens (5.64) than phishing ones (0.98), because
-            article links like <code>/my-long-article-title</code> use many. The human rule of thumb
-            "many hyphens = phishing" is wrong for this data. Data beats intuition.</div>
+          <div class="ai-text">💡 Insight: hyphens mean different things in different places. In the whole link, safe URLs
+            have MORE hyphens ({safe["hyphen_count"]} vs {phish["hyphen_count"]}), because of article links like <code>/my-long-article-title</code>.
+            But in the website <b>name</b>, phishing has more ({phish["name_hyphens"]} vs {safe["name_hyphens"]}), like
+            <code>paypal-secure-login.com</code>. So we count both.</div>
         </div>""")
 
     # ------------------------------------------------------------ 3. Data fix story
-    short_now = explore["short_urls"] if explore else {"safe": 2667, "phishing": 249}
-    section("🔧 Data quality problem we found and fixed", "Unit 5 · Data quality and remediation: "
-            "we fixed the DATA, not the code.")
+    outside = load_report("outside_test")
+    score = f"{outside['everyday_correct']} of {outside['everyday_links']}" if outside else "run outside_test.py"
+    section("🔧 The 96% that was not real", "Unit 5 · Data quality and remediation: "
+            "the first model had 96.11% accuracy, but it called LinkedIn, GitHub and YouTube links phishing.")
     st.html(f"""
     <div class="ai-grid">
       <div class="ai-box reveal from-left"><span class="unit">Before</span>
-        <div class="ai-big bad">google.com → Phishing 100%</div>
-        <div class="ai-text">URLs of 20 characters or less: <b>0 safe vs 249 phishing</b>.
-          The model learned the wrong rule "short URL = phishing".</div></div>
+        <div class="ai-big bad">5 of 20 everyday links correct</div>
+        <div class="ai-text">In the old data, <b>5,873 of 7,823</b> https links with a path were phishing.
+          The model learned the wrong rule "https + long link = phishing". The test score did not show it,
+          because the test links came from the same lists and the same websites.</div></div>
       <div class="ai-box reveal from-right"><span class="unit">After</span>
-        <div class="ai-big good">google.com → Safe 99.3%</div>
-        <div class="ai-text">We added 5,000 real home pages of top websites (Cisco Umbrella list).
-          Short URLs now: <b>{short_now['safe']:,} safe vs {short_now['phishing']} phishing</b>.
-          Sources: <code>data/SOURCE.md</code>.</div></div>
+        <div class="ai-big good">{score} everyday links correct</div>
+        <div class="ai-text">1. New safe links from thousands of normal websites.<br>
+          2. Same number of safe and phishing links in every group (http / https, home page / inner page).<br>
+          3. New clues about the website <b>name</b>.<br>
+          4. Tested only on websites the model never saw.<br>
+          The accuracy number is lower now, but it is honest. Sources: <code>data/SOURCE.md</code>.</div></div>
     </div>""")
 
     # ------------------------------------------------------------ 4. Knowledge base
@@ -127,7 +133,7 @@ def show_report(load_report):
     with st.container(key="reveal-fuzzy", border=True):
         left, right = st.columns(2)
         chance = left.slider("Model's phishing chance", 0.0, 1.0, 0.35, 0.01)
-        signs = left.slider("Warning signs", 0, 7, 1)
+        signs = left.slider("Warning signs (7 = 7 or more)", 0, 7, 1)
         result = fuzzy_risk(chance, signs)
         right.metric("Fuzzy risk score", f"{result['score']:.1f} / 100", result["label"])
         for level, value in result["risk_membership"].items():

@@ -12,8 +12,8 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from agent import PEAS, load_agent
-from features import FEATURE_NAMES
+from agent import PEAS, WARNING_RULES, load_agent
+from features import FEATURE_NAMES, extract_features
 from report_page import show_report
 
 MODEL_FILE = "model.pkl"
@@ -54,24 +54,36 @@ saved = load_model()
 model = saved["model"]
 agent = get_agent()
 
-# Simple text for each feature: icon, nice name, and a "warning sign" rule.
-# These rules are common rules of thumb. They only help explain the result:
-# the real decision is made by the AI model.
+# Simple text for each feature: icon, nice name, and why it matters.
+# The "warning sign" rules are in agent.py (WARNING_RULES). They only help explain the
+# result: the real decision is made by the AI model.
 FEATURE_INFO = {
-    "length":       ("📏", "URL length",     lambda v: v > 75, "Very long URLs can hide the real website."),
-    "dot_count":    ("⚫", "Dots",           lambda v: v >= 4, "Many dots can mean fake sub-domains."),
-    "has_at":       ("📧", "Has @",          lambda v: v == 1, "The browser ignores everything before @."),
-    "has_https":    ("🔒", "Has https",      lambda v: v == 0, "No https means the connection is not encrypted."),
-    "has_ip":       ("🔢", "Has IP address", lambda v: v == 1, "Real websites use names, not raw numbers."),
-    "digit_count":  ("#️⃣", "Digits",         lambda v: v >= 5, "Many digits are common in random fake links."),
-    "hyphen_count": ("➖", "Hyphens",        lambda v: v >= 2, "Fake sites like paypal-secure-login use many."),
+    "length":                ("📏", "URL length", "Very long URLs can hide the real website."),
+    "dot_count":             ("⚫", "Dots", "Many dots can mean fake sub-domains."),
+    "has_at":                ("📧", "@ before the name", "The browser ignores everything before @."),
+    "has_https":             ("🔒", "Has https", "No https means the connection is not encrypted."),
+    "digit_count":           ("#️⃣", "Digits", "Many digits are common in random fake links."),
+    "hyphen_count":          ("➖", "Hyphens", "Normal in article links, so only very many count."),
+    "path_depth":            ("📂", "Folders", "How deep the page is: /a/b/c = 3."),
+    "suspicious_word_count": ("🗣️", "Suspicious words", "Words like login, verify or account (NLP)."),
+    "php_page":              ("🐘", "Is a .php page", "Attackers often upload one .php page to a hacked site."),
+    "has_ip":                ("🔢", "Has IP address", "Real websites use names, not raw numbers."),
+    "name_length":           ("📐", "Name length", "Fake websites often have long names."),
+    "name_digits":           ("🔟", "Digits in name", "Real website names rarely have digits."),
+    "name_hyphens":          ("🪢", "Hyphens in name", "Fake sites like paypal-secure-login use many."),
+    "subdomain_count":       ("🪜", "Sub-domains", "paypal.login.evil.com really belongs to evil.com."),
+    "common_ending":         ("🏁", "Common ending", "Like .com, .org or .in. Cheap endings are abused more."),
+    "free_hosting":          ("🆓", "Free hosting", "Anyone can make a site there in minutes."),
+    "brand_lookalike":       ("🎭", "Copies a brand", "paypa1.com and paypal-login.com are not paypal.com."),
+    "well_known":            ("⭐", "Well-known site", "Is it one of the 30,000 most visited websites?"),
 }
+YES_NO = {"has_at", "has_https", "php_page", "has_ip", "common_ending", "free_hosting", "brand_lookalike", "well_known"}
 
 EXAMPLES = [
-    "https://google.com",
+    "https://www.linkedin.com/feed/",
     "http://192.168.1.1/login@bank",
-    "https://github.com",
-    "http://paypal-secure-login-verify.com/account",
+    "https://github.com/scikit-learn/scikit-learn",
+    "https://paypa1.com/login",
 ]
 
 # Remember things between clicks (Streamlit runs the file again on every click).
@@ -128,11 +140,11 @@ st.html(f"""
       <a class="pill" href="#sec-check">Scan a link <i>now</i></a></div>
   </div>
   <div class="hero-title">Is this link <span class="hl">safe</span>,<br>or is it <span class="hl bad glitch" data-text="phishing">phishing</span>?</div>
-  <div class="hero-sub">Paste any link. A Random Forest model checks 7 clues in the URL
+  <div class="hero-sub">Paste any link. A Random Forest model checks {len(FEATURE_NAMES)} clues in the URL
   and tells you the answer with a confidence score.</div>
   <div class="stats">
     <div class="stat"><div class="stat-value"><span class="count" style="--target:{int(accuracy)}"></span>.{int(round(accuracy % 1 * 100)):02d}%</div>
-      <div class="stat-label">accuracy on unseen URLs</div></div>
+      <div class="stat-label">accuracy on websites it never saw</div></div>
     <div class="stat"><div class="stat-value"><span class="count" style="--target:{saved['total_urls']}"></span></div>
       <div class="stat-label">real URLs learned from</div></div>
     <div class="stat"><div class="stat-value"><span class="count" style="--target:{len(FEATURE_NAMES)}"></span></div>
@@ -195,7 +207,7 @@ if st.session_state.checked and url:
         <div class="verdict {kind}">{word}</div>
         <div class="result-url">{html.escape(url)}</div>
         <span class="chip">🎯 Phishing chance: {phishing_chance * 100:.1f}%</span>
-        <span class="chip">🚩 Warning signs: {len(flags)} of 7</span>
+        <span class="chip">🚩 Warning signs: {len(flags)} of {len(FEATURE_NAMES)}</span>
         <span class="chip">🌫️ Fuzzy risk: {fuzzy['score']:.0f}/100 {fuzzy['label']}</span>
         <div style="margin-top:.7rem">{advice}</div>
       </div>
@@ -204,10 +216,10 @@ if st.session_state.checked and url:
 
     # ------------------------------------------------------------ Scan terminal
     # A small "hacker terminal" that types out the real scan, line by line.
-    lines = [f"$ phishguard scan {url}", "> turning the URL into 7 numbers..."]
+    lines = [f"$ phishguard scan {url}", f"> turning the URL into {len(FEATURE_NAMES)} numbers..."]
     for name in FEATURE_NAMES:
-        mark = "[!]" if FEATURE_INFO[name][2](values[name]) else "[ok]"
-        lines.append(f"  {mark:5} {name:13} = {values[name]}")
+        mark = "[!]" if name in flags else "[ok]"
+        lines.append(f"  {mark:5} {name:22} = {values[name]}")
     lines.append(f"> asking {model.n_estimators} decision trees to vote... "
                  f"{sum(thoughts['tree_votes'])} of {model.n_estimators} say phishing")
     lines.append(f"> VERDICT: {'PHISHING' if is_phishing else 'SAFE'} ({confidence:.1f}% confidence)")
@@ -221,13 +233,13 @@ if st.session_state.checked and url:
 
     # ------------------------------------------------------------ 3. Feature cards
     st.html('<div class="section-title reveal">🧩 What the model looked at</div>'
-            '<div class="section-sub reveal">The 7 numbers made from this URL. '
+            f'<div class="section-sub reveal">The {len(FEATURE_NAMES)} numbers made from this URL. '
             'Yellow = a common warning sign, green = looks normal.</div>')
     cards = []
-    for i, name in enumerate(FEATURE_NAMES):
-        icon, nice_name, is_flag, text = FEATURE_INFO[name]
-        flag = is_flag(values[name])
-        shown = ("yes" if values[name] else "no") if name.startswith("has_") else values[name]
+    for i, name in enumerate(sorted(FEATURE_NAMES, key=lambda n: n not in flags)):      # warning signs first
+        icon, nice_name, text = FEATURE_INFO[name]
+        flag = name in flags
+        shown = ("yes" if values[name] else "no") if name in YES_NO else values[name]
         side = "from-left" if i % 2 == 0 else "from-right"
         cards.append(f"""
         <div class="card reveal {side} {'flag' if flag else 'ok'}">
@@ -252,7 +264,7 @@ if st.session_state.checked and url:
       <div class="ai-title">🤖 Perceive → Think → Act</div>
       <div class="agent-flow">
         <div class="agent-step"><b>1. Perceive</b><br>Sensors (features.py, nlp.py) read the URL:
-          7 numbers + {len(percept['tokens'])} words</div>
+          {len(FEATURE_NAMES)} numbers + {len(percept['tokens'])} words</div>
         <div class="agent-arrow">➜</div>
         <div class="agent-step"><b>2. Think</b><br>Random Forest, Neural Network, Expert System
           and Fuzzy Logic give their opinions</div>
@@ -286,7 +298,7 @@ if st.session_state.checked and url:
     <div class="ai-box reveal"><span class="unit">Unit 3 + 5 · Learned IF–THEN rules</span>
       <div class="ai-title">🌳 The questions tree 1 asked about your link</div>
       <div class="ai-text">A decision tree is a chain of yes/no questions the model learned from data.
-        Following them from the top gives a rule like <i>IF hyphens ≤ 3.5 AND has @ … THEN phishing</i>.</div>
+        Following them from the top gives a rule like <i>IF digits in name &gt; 0.5 AND NOT well-known … THEN phishing</i>.</div>
       <div class="terminal"><div class="term-bar"><span></span><span></span><span></span>
         <b>tree_1_path.log</b></div>{path_body}</div>
     </div>""")
@@ -303,7 +315,7 @@ if st.session_state.checked and url:
       <div class="ai-box reveal from-left"><span class="unit">Unit 6 · Neural Network</span>
         <div class="ai-title">🧠 Second opinion</div>
         <div class="ai-big">{nn_text}</div>
-        <div class="ai-text">A Multilayer Perceptron (7 → 16 → 8 → 1 neurons) trained with backpropagation.</div>
+        <div class="ai-text">A Multilayer Perceptron ({len(FEATURE_NAMES)} → 16 → 8 → 1 neurons) trained with backpropagation.</div>
       </div>
       <div class="ai-box reveal"><span class="unit">Unit 6 · Expert System</span>
         <div class="ai-title">📚 Rule-based verdict</div>
@@ -359,20 +371,19 @@ if st.session_state.history:
 
 # ---------------------------------------------------------------- 5. Play with the model
 st.html('<div class="section-title reveal" id="sec-play">🎛️ Play with the model</div>'
-        '<div class="section-sub reveal">Move the sliders to build a "pretend" URL '
-        'and watch the model change its mind. This shows what it learned.</div>')
+        '<div class="section-sub reveal">Build a "pretend" link piece by piece '
+        'and watch the model change its mind. Nothing is opened: it only reads the text.</div>')
 with st.container(key="reveal-play", border=True):
     left, right = st.columns(2)
-    play = {
-        "length": left.slider("📏 URL length", 5, 200, 30),
-        "dot_count": left.slider("⚫ Dots", 0, 10, 1),
-        "digit_count": left.slider("#️⃣ Digits", 0, 40, 0),
-        "hyphen_count": left.slider("➖ Hyphens", 0, 10, 0),
-        "has_https": int(right.toggle("🔒 Has https", value=True)),
-        "has_at": int(right.toggle("📧 Has @")),
-        "has_ip": int(right.toggle("🔢 Has IP address")),
-    }
-    play_chance = model.predict_proba(pd.DataFrame([play], columns=FEATURE_NAMES))[0][1]
+    name = left.selectbox("Website name", ["paypal", "paypa1", "paypal-secure", "github", "my-small-shop", "x7k2q9"])
+    ending = left.selectbox("Ending", [".com", ".in", ".org", ".xyz", ".top", ".pages.dev"])
+    before = left.selectbox("Sub-domain", ["(none)", "www", "login", "secure.account"])
+    page = left.selectbox("Page", ["(home page)", "about", "news/how-to-stay-safe-online", "login", "verify/account.php"])
+    secure = right.toggle("🔒 Has https", value=True)
+    play_url = ("https://" if secure else "http://") + ("" if before == "(none)" else before + ".") + name + ending
+    play_url += "" if page == "(home page)" else "/" + page
+    right.code(play_url, language=None, wrap_lines=True)
+    play_chance = model.predict_proba(pd.DataFrame([extract_features(play_url)], columns=FEATURE_NAMES))[0][1]
     right.metric("Phishing chance", f"{play_chance * 100:.1f}%")
     right.progress(float(play_chance))
     right.markdown("**⚠️ Model says: Phishing**" if play_chance >= 0.5 else "**✅ Model says: Safe**")
@@ -398,7 +409,7 @@ concepts = [
     ("Unit 4", "🌫️ Fuzzy logic", "fuzzy_logic.py", "Fuzzification → fuzzy rules (min / max) → defuzzification."),
     ("Unit 5", "🧹 Data quality & preprocessing", "explore_data.py",
      f"{explore['rows']:,} rows, {explore['missing_values']} missing, {explore['duplicate_urls']} duplicates" if explore else "run explore_data.py"),
-    ("Unit 5", "🌲 Supervised learning", "train.py", f"Random Forest, 80/20 split, {accuracy:.2f}% test accuracy"),
+    ("Unit 5", "🌲 Supervised learning", "train.py", f"Random Forest, 80/20 split by website, {accuracy:.2f}% test accuracy"),
     ("Unit 5", "🔍 Unsupervised learning", "clustering.py",
      f"K-Means made {clusters['k']} groups without labels" if clusters else "run clustering.py"),
     ("Unit 6", "📚 Expert system", "expert_system.py",
@@ -461,8 +472,8 @@ st.html(f"""
 <div class="steps">
   <div class="step reveal from-right" data-n="1"><div class="step-title">You paste a URL</div>
     <div class="step-text">For example http://192.168.1.1/login@bank</div></div>
-  <div class="step reveal from-right" data-n="2"><div class="step-title">features.py turns it into 7 numbers</div>
-    <div class="step-text">Length, dots, @, https, IP address, digits and hyphens.</div></div>
+  <div class="step reveal from-right" data-n="2"><div class="step-title">features.py turns it into {len(FEATURE_NAMES)} numbers</div>
+    <div class="step-text">Some about the whole link (length, digits, https), most about the website name (brand copies, ending, hyphens).</div></div>
   <div class="step reveal from-right" data-n="3"><div class="step-title">The Random Forest votes</div>
     <div class="step-text">{model.n_estimators} decision trees each give their answer. The average of their answers is the confidence.</div></div>
   <div class="step reveal from-right" data-n="4"><div class="step-title">You see the answer</div>
@@ -474,7 +485,8 @@ st.html(f"""
 m = saved["confusion_matrix"]
 st.html(f"""
 <div class="section-title reveal" id="sec-report">📊 Model report</div>
-<div class="section-sub reveal">Tested on {saved['test_size']:,} URLs the model never saw during training.</div>
+<div class="section-sub reveal">Tested on {saved['test_size']:,} URLs from websites the model never saw during training.
+  It caught {saved['caught'] * 100:.1f}% of the phishing links and wrongly flagged {saved['false_alarms'] * 100:.1f}% of the safe ones.</div>
 <div class="matrix reveal">
   <div></div><div class="m-head">model said <b>Safe</b></div><div class="m-head">model said <b>Phishing</b></div>
   <div class="m-head">really <b>Safe</b></div>
@@ -485,6 +497,21 @@ st.html(f"""
   <div class="m-cell right" title="Phishing URLs correctly caught"><div class="m-num">{m[1][1]:,}</div><div class="m-text">✓ caught</div></div>
 </div>
 """)
+
+outside = load_report("outside_test")
+if outside:
+    st.html(f"""
+    <div class="section-title reveal" style="font-size:1.3rem">The outside exam</div>
+    <div class="section-sub reveal">Links from other lists, not used to build our dataset (outside_test.py).</div>
+    <div class="ai-grid">
+      <div class="ai-box reveal from-left"><div class="ai-big good">{outside['everyday_correct']} of {outside['everyday_links']}</div>
+        <div class="ai-text">everyday links (LinkedIn, GitHub, YouTube ...) are correct</div></div>
+      <div class="ai-box reveal"><div class="ai-big good">{outside['openphish_caught'] * 100:.0f}% caught</div>
+        <div class="ai-text">of {outside['openphish_links']:,} phishing links from OpenPhish</div></div>
+      <div class="ai-box reveal from-right"><div class="ai-big bad">{outside['book_false_alarms'] * 100:.0f}% false alarms</div>
+        <div class="ai-text">on {outside['book_links']:,} links to mostly small, unknown websites. This is the weak point:
+          a small safe site and a new fake site can look the same from the text alone.</div></div>
+    </div>""")
 
 importance = sorted(saved["feature_importance"].items(), key=lambda pair: -pair[1])
 top_score = importance[0][1]
