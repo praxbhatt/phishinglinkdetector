@@ -9,18 +9,23 @@ import streamlit as st
 from check_link import link_problem
 from features import FEATURE_NAMES
 from site_data import FEATURE_INFO, get_agent, get_model, load_report, shown_value
+from test_links import exam, hide_link, load_test_links
 from text_effects import big_title, dot_timeline, letters, moving_strip, scramble, typing
 
 saved = get_model()
 model = saved["model"]
-accuracy = load_report("team")["team"]["accuracy"] * 100       # both models together, as the app uses them
+team = load_report("team")["team"]                             # both models together, as the app uses them
+accuracy = team["accuracy"] * 100
 
-EXAMPLES = [
-    "https://www.linkedin.com/feed/",
-    "http://192.168.1.1/login@bank",
-    "https://github.com/scikit-learn/scikit-learn",
-    "https://paypa1.com/login",
-]
+EXAMPLES = {
+    "Safe links": ["https://www.linkedin.com/feed/", "https://github.com/scikit-learn/scikit-learn"],
+    "Phishing links (never open them)": [
+        "https://paypa1.com/login",              # the number 1 in place of the letter l
+        "http://192.168.1.1/login@bank",         # numbers in place of a name
+        "https://usps.com-trackvfa.top/us",      # looks like usps.com, but belongs to com-trackvfa.top
+        "https://yahooimail.weebly.com/",        # copies Yahoo on a free website builder
+    ],
+}
 
 # Streamlit forgets the text box when another page is open, so we put the last link back.
 if "url" not in st.session_state:
@@ -39,8 +44,15 @@ def use_example(example):
     check_url()
 
 
+def run_test(label):
+    """Take 10 links of one kind (0 = safe, 1 = phishing) by chance, and ask the AI about each one."""
+    links = load_test_links()
+    ten = links[links["label"] == label].sample(10)
+    st.session_state.test = exam(model, get_agent().text_model, ten)
+
+
 # ---------------------------------------------------------------- 1. Hero
-st.html(dot_timeline(["Start", "Check", "More"]))
+st.html(dot_timeline(["Start", "Check", "Test", "More"]))
 st.html(f"""
 <div class="hero" id="part-0">
   <div class="hero-bar">
@@ -71,16 +83,18 @@ strip = moving_strip([f"{model.n_estimators} trees vote", f"{len(FEATURE_NAMES)}
 st.html(strip)
 
 # ---------------------------------------------------------------- 2. Check a URL
-st.html(big_title(1, 2, "CHECK A LINK", "Paste a link. See what it hides.", "Type a URL, or tap an example below."))
+st.html(big_title(1, 3, "CHECK A LINK", "Paste a link. See what it hides.", "Type a URL, or tap an example below."))
 
 with st.container(key="reveal-check"):
     st.text_input("URL", key="url", placeholder="https://example.com", label_visibility="collapsed",
                   on_change=check_url)
     st.button("Check", type="primary", on_click=check_url, use_container_width=True)
-    example_columns = st.columns(2)
-    for i, example in enumerate(EXAMPLES):
-        example_columns[i % 2].button(example, key=f"ex{i}", on_click=use_example, args=(example,),
-                                      use_container_width=True)
+    for group, examples in EXAMPLES.items():
+        st.html(f'<div class="group-name">{group}</div>')
+        example_columns = st.columns(2)
+        for i, example in enumerate(examples):
+            example_columns[i % 2].button(example, key=f"ex-{example}", on_click=use_example, args=(example,),
+                                          use_container_width=True)
 
 url = st.session_state.checked_url
 
@@ -130,8 +144,37 @@ if st.session_state.checked and not problem:
     with st.container(key="go-scan"):
         st.page_link("web_pages/full_scan.py", label="Why this answer? Full scan →")
 
-# ---------------------------------------------------------------- 3. The way to the other pages
-st.html(big_title(2, 2, "MORE", "Want to know more?", "Each part of the project has its own page."))
+# ---------------------------------------------------------------- 3. Test the AI
+st.html(big_title(2, 3, "TEST THE AI", "Does it really work?",
+                  "Real links from websites the AI never saw while it learned. We know the right answers, so you can "
+                  "count its mistakes. Every click picks 10 links by chance."))
+with st.container(key="reveal-test"):
+    left, right = st.columns(2)
+    left.button("Test 10 phishing links", on_click=run_test, args=(1,), use_container_width=True)
+    right.button("Test 10 safe links", on_click=run_test, args=(0,), use_container_width=True)
+
+if "test" in st.session_state:
+    test = st.session_state.test
+    rows = ""
+    for link in test.itertuples():
+        answer = f"Phishing {link.chance * 100:.0f}%" if link.chance >= 0.5 else f"Safe {(1 - link.chance) * 100:.0f}%"
+        mark, kind = ("✓", "ok") if link.correct else ("✗", "wrong")
+        rows += (f'<div class="test-row {kind}"><b>{mark}</b><span>{html.escape(hide_link(link.url))}</span>'
+                 f'<em>{answer}</em></div>')
+    st.html(f"""
+    <div class="test-box">
+      <div class="test-score">{test["correct"].sum()} of {len(test)} correct</div>
+      <div class="ai-text">These 10 links are really <b>{"phishing" if test["label"].iloc[0] == 1 else "safe"}</b>.
+        This is what the AI said:</div>
+      {rows}
+      <div class="ai-text">10 links are a small test. In the big test with {sum(map(sum, team["confusion_matrix"])):,} links it caught
+        {team["caught"] * 100:.1f}% of the phishing links and wrongly flagged {team["false_alarms"] * 100:.1f}% of the
+        safe ones. We write hxxp in place of http, so nobody opens a bad link by mistake.</div>
+    </div>
+    """)
+
+# ---------------------------------------------------------------- 4. The way to the other pages
+st.html(big_title(3, 3, "MORE", "Want to know more?", "Each part of the project has its own page."))
 TILES = [
     ("web_pages/full_scan.py", "Full scan", "Your link in detail: all the clues, the vote of every tree, and the reason for the answer."),
     ("web_pages/ai_concepts.py", "AI concepts", "How the AI works, unit by unit. With a pretend link to play with."),

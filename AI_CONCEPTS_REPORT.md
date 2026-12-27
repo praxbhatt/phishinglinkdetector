@@ -396,6 +396,7 @@ train in seconds and can explain themselves (feature importance).
 | `train.py` | Random Forest training and testing | Unit 5 |
 | `text_model.py` | text reader: learns from the letters of the link | Units 1, 5 |
 | `team.py` | both models together, and the final test | Unit 5 |
+| `test_links.py` | a small exam with 400 links the models never saw (Home page) | Unit 5 |
 | `neural_network.py` | perceptron and MLP with backpropagation | Unit 6 |
 | `clustering.py` | K-Means unsupervised learning | Unit 5 |
 | `expert_system.py` | rules, forward and backward chaining | Units 3, 4, 6 |

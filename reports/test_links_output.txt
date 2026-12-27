@@ -1,0 +1,42 @@
+
+phishing links: 179 of 200 correct. Wrong answers:
+   hxxps://davidhavenar2311.typeform.com/to/APb1la/               phishing chance 9.1%
+   hxxps://recompensenumeriquebmo.com/                            phishing chance 29.2%
+   hxxps://arislm.com/wo-teng/B/                                  phishing chance 31.9%
+   hxxps://nortondustrial.com/j/toda                              phishing chance 33.1%
+   hxxps://thephysicscafe.com/.bbb/                               phishing chance 34.1%
+   hxxps://www.sanromedio.org/modules/color/images/gb/            phishing chance 36.1%
+   hxxps://vaultpulse.site/gamehub                                phishing chance 35.3%
+   hxxps://ismurk.com/MoVicci                                     phishing chance 33.2%
+   hxxp://copec.gkhlkj.com/cl                                     phishing chance 46.8%
+   hxxps://bloxlab.st/                                            phishing chance 44.4%
+   hxxps://gitelt.net/serv-luno-act%20/luno                       phishing chance 49.2%
+   hxxps://casascamijanes.com/vendor-portal/remittance-advice     phishing chance 42.0%
+   hxxp://allerganpartnerprivilege.com                            phishing chance 22.5%
+   hxxps://www.cassiagms.com/acompanhamento/                      phishing chance 39.4%
+   hxxp://demo.travelbusinessportal.com/dau/am/daum               phishing chance 44.3%
+   hxxps://www.topzouzanawxcompany.org/ders/1and1.de/1and1/       phishing chance 42.2%
+   hxxps://galixwallet.co.com                                     phishing chance 48.5%
+   hxxps://skecherstanio.pl                                       phishing chance 48.1%
+   hxxps://supremehomeopathy.com/js/hio/                          phishing chance 47.8%
+   hxxps://www.megahause.de                                       phishing chance 28.3%
+   hxxp://amazonrecoveryagency.com                                phishing chance 48.7%
+
+safe links: 185 of 200 correct. Wrong answers:
+   hxxps://passionerad.se/                                        phishing chance 58.4%
+   hxxps://6street.com/                                           phishing chance 50.7%
+   hxxps://cglink.me/2uB/s1912                                    phishing chance 67.7%
+   hxxps://data-fredericton.opendata.arcgis.com/                  phishing chance 77.4%
+   hxxps://eris-eu.eu/                                            phishing chance 65.2%
+   hxxps://frontierz.com/                                         phishing chance 51.2%
+   hxxps://befirst.tokyo/                                         phishing chance 78.9%
+   hxxp://gamesindustry.biz/                                      phishing chance 50.1%
+   hxxp://www.rockbeare-ce-primary.devon.sch.uk                   phishing chance 75.3%
+   hxxp://Paypal.me/murielvieux                                   phishing chance 61.7%
+   hxxps://kozoriz.com                                            phishing chance 53.7%
+   hxxps://bsky.app/profile/did:plc:4fjlxgdpuqxfqnzvvbj56q5f      phishing chance 72.9%
+   hxxps://globalwindatlas.info/                                  phishing chance 53.9%
+   hxxps://amazonscraperapi.com                                   phishing chance 59.7%
+   hxxp://bgr.com/tag/netflix/                                    phishing chance 60.4%
+
+Saved 400 links in data/test_links.csv

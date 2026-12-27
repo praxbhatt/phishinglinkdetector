@@ -15,7 +15,8 @@ MODEL_FILE = "model.pkl"
 
 def missing_file():
     """The first file that has not been made yet, and the script that makes it (or None)."""
-    for needed, script in [(MODEL_FILE, "train.py"), ("text_model.pkl", "text_model.py"), ("reports/team.json", "team.py")]:
+    for needed, script in [(MODEL_FILE, "train.py"), ("text_model.pkl", "text_model.py"), ("reports/team.json", "team.py"),
+                           ("data/test_links.csv", "test_links.py")]:
         if not os.path.exists(needed):
             return needed, script
     return None
