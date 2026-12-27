@@ -11,12 +11,12 @@ python run_all.py
 streamlit run app.py
 ```
 
-`run_all.py` runs every AI step in order (about 25 seconds) and saves the proof of each
+`run_all.py` runs every AI step in order (about 30 seconds) and saves the proof of each
 step in `reports/`. Then open the link that Streamlit shows (usually http://localhost:8501).
 
 ## Put it online (free)
 
-The trained models (`model.pkl`, `nn_model.pkl`) are saved in this repo, so the app runs without training first.
+The trained models (`model.pkl`, `text_model.pkl`, `nn_model.pkl`) are saved in this repo, so the app runs without training first.
 
 1. Go to https://share.streamlit.io and sign in with GitHub.
 2. Click **Create app** and pick this repository.
@@ -31,7 +31,7 @@ Use Chrome or Edge to see the scroll animations.
 See **[AI_CONCEPTS_REPORT.md](AI_CONCEPTS_REPORT.md)** for the full list with code locations,
 results and viva answers. In short:
 
-- Unit 1: intelligent agent with PEAS (`agent.py`), NLP tokenization (`nlp.py`)
+- Unit 1: intelligent agent with PEAS (`agent.py`), NLP: tokenization (`nlp.py`) and a text reader that learns from the letters (`text_model.py`)
 - Unit 2: hill climbing search for the best model settings (`tune_model.py`)
 - Units 3 + 4: expert system with forward and backward chaining, default reasoning (`expert_system.py`), fuzzy logic (`fuzzy_logic.py`)
 - Unit 5: data types and quality (`explore_data.py`), supervised learning (`train.py`), unsupervised K-Means (`clustering.py`)
@@ -39,45 +39,115 @@ results and viva answers. In short:
 
 ## What the app has
 
+Four pages, with a menu at the top:
+
+- **Home** (`web_pages/home.py`): only what a visitor needs. Paste any link or tap one of 4 examples, and see
+  Safe or Phishing with an animated confidence ring and the warning signs.
+- **Full scan** (`web_pages/full_scan.py`): everything about the link you just checked. A "scan.log" terminal, 18 clue cards
+  (warning signs first, in yellow), the questions one decision tree asked, every tree's vote, the neural network,
+  expert system and fuzzy logic opinions, live forward and backward chaining, and a history of your checks.
+- **AI concepts** (`web_pages/ai_concepts.py`): how it works in 4 steps, a pretend link to play with, and every AI concept
+  of the syllabus with its file and real results (model comparison, loss curve, K-Means groups, hill climbing path).
+- **Report** (`web_pages/report.py`): confusion matrix, the outside exam, which clues matter most, syllabus coverage,
+  data exploration, the data fix story, the expert system rules, and a fuzzy logic playground.
+
+On every page:
+
 - A dark "hacker" theme with falling green code.
-- Check any link, or tap one of 4 example links.
-- A big result card with an animated confidence ring.
-- A "scan.log" terminal that types out the real scan, line by line.
-- The questions one decision tree asked about your link (a learned IF–THEN rule).
-- 7 "clue" cards that show what the model looked at, with warning signs in yellow.
-- A history table of every link you checked (sortable).
-- "Play with the model": sliders to build a pretend URL and see the answer change live.
-- "The AI behind this answer": the agent cycle, NLP tokens, every tree's vote, the neural network,
-  expert system and fuzzy logic opinions, and live forward and backward chaining traces.
-- "AI concepts used": every syllabus concept with its file and real results (model comparison,
-  backpropagation loss curve, K-Means groups, hill climbing path).
-- A model report: confusion matrix and which clues matter most.
-- "Project report & proof" (`report_page.py`): syllabus coverage table, data exploration, the data fix story,
-  the expert system knowledge base, and a fuzzy logic playground.
 - Scroll animations (Chrome and Edge): the hooded hacker face in the background zooms in and turns red, then zooms back out, sections zoom in
   as they appear, and a dot timeline at the bottom fills up. Click a dot to jump to a section.
+- Text animations (`text_effects.py` + `style.css`, no extra library): titles "decode" from random signs, words are typed in
+  `[ brackets ]`, a strip of facts moves by, and buttons and boxes react to the mouse. The style is inspired by the Nekro
+  website template; the code and the texts are our own.
 
-Screenshots and a short scroll video are in the `screenshots/` folder.
+Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-minute tour of all four pages:
 
-## How it works (5 lines)
+| Page | Screenshots |
+|---|---|
+| Home | 1, 2, 3, 4 (phone), 14 |
+| Full scan | 15, 5, 13, 9, 6 |
+| AI concepts | 16, 7, 8 |
+| Report | 17, 12, 10, 11 |
 
-1. `features.py` turns a URL into 7 numbers: length, dots, @, https, IP address, digits, hyphens.
-2. `train.py` does this for 55,233 real URLs in `data/urls.csv` (0 = safe, 1 = phishing).
-3. It trains a Random Forest (settings found by hill climbing) on 80% of the URLs and tests it on the other 20%.
-4. The trained model is saved as `model.pkl`.
-5. `app.py` loads the model, makes the 7 numbers for your URL, and shows the answer.
+## How it works (5 steps)
+
+1. `features.py` turns a URL into 18 numbers. Some are about the whole link (length, digits, https), most are about the
+   website name (does it copy a brand? is it well known? hyphens, digits, ending).
+2. `train.py` does this for 31,206 real URLs in `data/urls.csv` (half safe, half phishing).
+3. It trains a Random Forest (settings found by hill climbing) on 80% of the websites and tests it on the other 20%.
+4. `text_model.py` trains a second model, the text reader. It does not see the numbers, it learns from the letters of the link.
+5. `app.py` asks both models and shows the average of their answers (`team.py`). For well-known websites and official
+   banks it only asks the Random Forest, because the text reader cannot know who owns a website.
+   If the text is not a link (like `x`), `check_link.py` stops it first and the app asks for a real link.
 
 ## Results
 
-- Test accuracy: **96.11%** (on 11,047 URLs the model never saw).
-- Compared on the same test URLs: Decision Tree 95.58%, MLP neural network 94.57%, Perceptron 71.33%.
-  The rule-only expert system scored 76.57%.
-- `https://google.com` → Safe (99.3%). `http://192.168.1.1/login@bank` → Phishing (100%).
-- Data sources are listed in `data/SOURCE.md`.
+| Test | Result |
+|------|--------|
+| Accuracy on 6,256 URLs from websites the models never saw | **93.14%** |
+| Phishing links caught in that test | 92.8% |
+| Safe links wrongly flagged in that test | 6.5% |
+| Phishing links caught from OpenPhish, a list we did not train on | 86.6% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 22.9% of 1,875 |
+| Safe portfolio websites wrongly flagged (only websites we did not train on) | 16.2% of 1,084 |
+| Real login and account pages of well-known websites wrongly flagged | 5.7% of 784 |
+| Real login and account pages of other websites wrongly flagged | 29.2% of 934 |
+| Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
 
-## Known limit
+\* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
+fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
+Later `w3schools.com` was wrong once too. We fixed it with a rule for all well-known names (see "The login page fix").
 
-The model only sees 7 simple numbers, not the real website.
-Long https links on safe sites (for example a Google search link) can still be
-marked as phishing, because few safe URLs in the data look like that.
-See `data/SOURCE.md` for details.
+Each model alone on the same test: text reader 91.21%, Random Forest 87.76%, MLP neural network 86.60%, Decision Tree 84.51%, Perceptron 69.23%.
+
+## Why the accuracy went down from 96% (and why that is good)
+
+The first version had 96.11% accuracy, but it called normal LinkedIn, GitHub and YouTube links phishing.
+The data taught it a wrong rule ("https + long link = phishing"), and the test could not show it, because the test
+links came from the same websites as the training links. On our 20 everyday links it got only 5 right,
+and it wrongly flagged 84% of the book links.
+
+We fixed the data, added clues about the website name, and now test only on websites the model never saw. That gave an honest 88.29%.
+Later the text reader joined the Random Forest, and the same honest test went up to 93.59%.
+After the portfolio fix (next part) it was 94.70%, and after the two login page fixes it is 93.14%.
+
+**Read it as "between 93% and 94%".** Every fix changes which websites are in the test part, and some tests are easier than
+others: one split can give anything from 92.9% to 94.4%. So we compared before and after each login page fix on
+the same splits. The average moved by only about 0.1 points, so the model did not really get worse.
+The number is lower, but it is honest and the app works much better. Details are in `data/SOURCE.md`.
+
+## The portfolio fix
+
+The app called 55% of real portfolio websites phishing (75% on `vercel.app`). The reason was in the data: among https home
+pages we had only 54 safe links on free hosting, but 291 phishing links. So the models learned "free hosting = phishing".
+
+`balance_free_hosting.py` swapped in 600 real portfolio links and 600 real phishing links on free hosting. Right after
+that, 14% of portfolios were flagged (2% on `vercel.app`). A missed phishing link also counts 1.25 times while the models learn.
+
+The price: the app caught a little less of the OpenPhish list (89.0% before, 87.7% after, on the same links) and flagged
+more book links (18.9% before, 22.7% after).
+
+## The login page fix
+
+The app called the real Google and LinkedIn login pages phishing, because it counted words like `login` as warning signs
+everywhere. But on a famous website these words are normal. Two changes in `features.py`:
+
+1. On a well-known website, suspicious words are not counted.
+2. Under some well-known names anyone can make a site (like `my.id` or `onrender.com`). They now count as free hosting,
+   so `sbi-login.my.id` is still phishing.
+
+On the same links, wrongly flagged login and account pages of well-known websites went from 35% to 4%.
+
+Login pages of **smaller** websites were the next problem: 58% were flagged, because almost all links with login words in our
+data were phishing. `add_login_pages.py` swapped in 300 real login and account pages. Now 29% are flagged.
+
+In the same step we found that a digit in a well-known name (`w3schools.com`) counted as a warning sign, like in `paypa1.com`.
+Now it does not count there. The price: a few more phishing links on well-known names with a digit get through.
+
+## Known limits
+
+- The model reads only the text of the link, not the real website.
+- Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
+  About 1 in 6 portfolio websites is still marked as phishing, most of them on their own domain name.
+- Login pages of smaller websites are still marked as phishing too often (29% in our test, for example HackerRank). They look just like fake ones.
+- About 1 in 14 phishing links is missed in our test (1 in 7 on the OpenPhish list). Never use this app as your only protection.

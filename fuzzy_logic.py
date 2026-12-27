@@ -21,8 +21,10 @@ def triangle(x, left, peak, right):
 
 
 def fuzzy_risk(phishing_chance, warning_signs):
-    """phishing_chance: 0..1 from the model.  warning_signs: 0..7.
+    """phishing_chance: 0..1 from the model.  warning_signs: 0, 1, 2 ... (7 or more = "many").
     Returns a risk score (0..100), a label, and the membership values."""
+    warning_signs = min(warning_signs, 7)
+
     # 1. Fuzzification
     chance = {
         "low": triangle(phishing_chance, -0.01, 0.0, 0.5),

@@ -1,7 +1,8 @@
 {
-  "rows": 55233,
-  "safe": 40378,
-  "phishing": 14855,
+  "rows": 31206,
+  "safe": 15603,
+  "phishing": 15603,
+  "websites": 20633,
   "missing_values": 0,
   "duplicate_urls": 0,
   "data_types": {
@@ -9,33 +10,80 @@
     "dot_count": "numeric (count)",
     "has_at": "binary (0 or 1)",
     "has_https": "binary (0 or 1)",
-    "has_ip": "binary (0 or 1)",
     "digit_count": "numeric (count)",
     "hyphen_count": "numeric (count)",
+    "path_depth": "numeric (count)",
+    "suspicious_word_count": "numeric (count)",
+    "php_page": "binary (0 or 1)",
+    "has_ip": "binary (0 or 1)",
+    "name_length": "numeric (count)",
+    "name_digits": "numeric (count)",
+    "name_hyphens": "numeric (count)",
+    "subdomain_count": "numeric (count)",
+    "common_ending": "binary (0 or 1)",
+    "free_hosting": "binary (0 or 1)",
+    "brand_lookalike": "binary (0 or 1)",
+    "well_known": "binary (0 or 1)",
     "label": "categorical target (0 = safe, 1 = phishing)"
   },
   "feature_means": {
     "safe": {
-      "length": 103.32,
-      "dot_count": 1.82,
+      "length": 66.39,
+      "dot_count": 1.88,
       "has_at": 0.0,
-      "has_https": 0.17,
+      "has_https": 0.6,
+      "digit_count": 4.92,
+      "hyphen_count": 3.36,
+      "path_depth": 1.88,
+      "suspicious_word_count": 0.02,
+      "php_page": 0.01,
       "has_ip": 0.0,
-      "digit_count": 13.24,
-      "hyphen_count": 5.64
+      "name_length": 9.59,
+      "name_digits": 0.12,
+      "name_hyphens": 0.05,
+      "subdomain_count": 0.13,
+      "common_ending": 0.94,
+      "free_hosting": 0.03,
+      "brand_lookalike": 0.0,
+      "well_known": 0.2
     },
     "phishing": {
-      "length": 82.8,
-      "dot_count": 2.42,
-      "has_at": 0.04,
-      "has_https": 0.46,
-      "has_ip": 0.01,
-      "digit_count": 11.21,
-      "hyphen_count": 0.98
+      "length": 64.0,
+      "dot_count": 2.46,
+      "has_at": 0.0,
+      "has_https": 0.6,
+      "digit_count": 8.29,
+      "hyphen_count": 0.84,
+      "path_depth": 1.87,
+      "suspicious_word_count": 0.3,
+      "php_page": 0.16,
+      "has_ip": 0.06,
+      "name_length": 12.17,
+      "name_digits": 1.77,
+      "name_hyphens": 0.43,
+      "subdomain_count": 0.38,
+      "common_ending": 0.72,
+      "free_hosting": 0.1,
+      "brand_lookalike": 0.11,
+      "well_known": 0.04
     }
   },
-  "short_urls": {
-    "safe": 2667,
-    "phishing": 249
+  "groups": {
+    "http home page": {
+      "safe": 1560,
+      "phishing": 1560
+    },
+    "http inner page": {
+      "safe": 4644,
+      "phishing": 4644
+    },
+    "https home page": {
+      "safe": 2303,
+      "phishing": 2303
+    },
+    "https inner page": {
+      "safe": 7096,
+      "phishing": 7096
+    }
   }
 }

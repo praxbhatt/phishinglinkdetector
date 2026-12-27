@@ -18,11 +18,18 @@ No other libraries.
 - File: `data/urls.csv`
 - Columns: `url`, `label`
 - Label: `0` = safe, `1` = phishing
+- `data/top_sites.txt`: the 30,000 most visited websites (for the `well_known` feature)
+- Same number of safe and phishing URLs in each group (http/https, home/inner page)
+- Always split train and test by website, never by URL
 - If the file is missing, say so. Never invent or generate fake data.
 
 ## Files (one file per task)
+- `check_link.py` - checks if the typed text is a link at all, before the AI runs
 - `features.py` - turns a URL into numbers (features)
+- `load_data.py` - reads the data, makes the features, splits by website
 - `train.py` - trains the model and saves `model.pkl`
+- `text_model.py` - the text reader: learns from the letters of the link, saves `text_model.pkl`
+- `team.py` - Random Forest + text reader answer together (the final answer), and the final test
 - `nlp.py` - URL tokenization and suspicious words (NLP)
 - `explore_data.py` - data types, data quality, structure of data
 - `tune_model.py` - hill climbing search for the best model settings
@@ -31,10 +38,19 @@ No other libraries.
 - `expert_system.py` - rule-based expert system, forward and backward chaining
 - `fuzzy_logic.py` - fuzzy risk level
 - `agent.py` - the intelligent agent (perceive, think, act) used by the app
+- `build_dataset.py` - builds `data/urls.csv` from the raw public lists (only needed to rebuild)
+- `balance_free_hosting.py` - swaps real portfolio links and real phishing links on free hosting into `data/urls.csv` (only needed to rebuild)
+- `add_login_pages.py` - swaps real login and account pages of smaller websites into `data/urls.csv` (only needed to rebuild)
+- `outside_test.py` - tests the model on links from websites we did not train on
 - `run_all.py` - runs every AI step in order and saves the proof in `reports/`
 - `AI_CONCEPTS_REPORT.md` - which syllabus AI concepts are used, where, and their results
-- `report_page.py` - the "Project report & proof" part of the website
-- `app.py` - the Streamlit app
+- `app.py` - starts the Streamlit app: the look, the background, the menu and the last banner
+- `web_pages/home.py` - the first page: check a link, see the answer (only what a visitor needs)
+- `web_pages/full_scan.py` - the page with everything about the checked link
+- `web_pages/ai_concepts.py` - the page with how it works, the pretend link and the AI concepts (Unit 1 to 6)
+- `web_pages/report.py` - the page with the test results, syllabus coverage, data and proof
+- `site_data.py` - loads the models and saved results for all pages, and the simple text for each clue
+- `text_effects.py` - the letters of the animated texts (titles that decode, typing words, moving strip)
 - `style.css` - the look and animations of the app (plain CSS)
 - `static/hacker.svg` - the hooded hacker (face made of green code) in the app background
 - `.streamlit/config.toml` - the app's dark theme

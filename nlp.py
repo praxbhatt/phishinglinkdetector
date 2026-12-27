@@ -11,7 +11,9 @@ import re
 # Words that often appear in phishing links (they try to scare or rush you).
 SUSPICIOUS_WORDS = {
     "login", "signin", "verify", "verification", "account", "update", "secure",
-    "security", "bank", "confirm", "password", "wallet", "support", "unlock", "billing",
+    "security", "bank", "banks", "confirm", "password", "wallet", "support", "unlock", "billing",
+    "signon", "logon", "auth", "accounts", "myaccount", "webmail", "admin", "session", "identity",
+    "otp", "kyc", "refund", "claim", "reward", "gift", "tracking", "recover", "customer",
 }
 
 

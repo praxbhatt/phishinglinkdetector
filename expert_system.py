@@ -13,8 +13,7 @@
 import json
 import os
 
-from features import FEATURE_NAMES, extract_features
-from nlp import suspicious_words
+from features import FEATURE_NAMES, extract_features, worrying_words
 
 # ---------------------------------------------------------------- 1. Knowledge base
 # Each rule: IF all the "if" facts are true THEN add the "then" fact.
@@ -43,6 +42,8 @@ RULES = [
      "logic": "SuspiciousServer(x) → Phishing(x)"},
     {"id": "R11", "if": ["deceptive_url"],                "then": "PHISHING",
      "logic": "DeceptiveURL(x) → Phishing(x)"},
+    {"id": "R12", "if": ["copies_brand"],                 "then": "deceptive_url",
+     "logic": "CopiesBrand(x) → DeceptiveURL(x)"},
 ]
 
 
@@ -58,7 +59,9 @@ def base_facts(url):
         facts.append("no_https")
     if values["dot_count"] >= 4:
         facts.append("many_dots")
-    if suspicious_words(url):           # NLP: words like "login", "verify"
+    if values["brand_lookalike"]:       # paypa1.com, paypal-login.com
+        facts.append("copies_brand")
+    if worrying_words(url):             # NLP: words like "login", "verify"
         facts.append("has_scary_words")
     return facts
 
@@ -117,7 +120,7 @@ def diagnose(url):
 
 # ---------------------------------------------------------------- 3. Test on the dataset
 if __name__ == "__main__":
-    import pandas as pd
+    from load_data import load_urls
 
     for test_url in ["https://google.com", "http://192.168.1.1/login@bank",
                      "http://paypal-secure-login-verify.com/account"]:
@@ -127,7 +130,7 @@ if __name__ == "__main__":
         print("   forward:", result["forward_trace"])
         print("   verdict:", result["verdict"], "\n")
 
-    data = pd.read_csv("data/urls.csv")
+    data = load_urls()
     predicted = [1 if diagnose(u)["verdict"] == "PHISHING" else 0 for u in data["url"]]
     data["expert"] = predicted
     accuracy = (data["expert"] == data["label"]).mean()

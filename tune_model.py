@@ -14,20 +14,14 @@
 import json
 import os
 
-import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
 
-from features import FEATURE_NAMES, extract_features
+from load_data import CLASS_WEIGHT, load_split, split_by_website
 
-data = pd.read_csv("data/urls.csv")
-X = pd.DataFrame([extract_features(url) for url in data["url"]], columns=FEATURE_NAMES)
-y = data["label"]
-
-# Same 80/20 split as train.py. The 20% test part is NOT used here (it stays hidden).
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
+# Same split as train.py. The 20% test part is NOT used here (it stays hidden).
+X_train, X_test, y_train, y_test, train_websites = load_split()
 # Cut the training part again: 75% to fit, 25% to judge each state (validation).
-X_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=1, stratify=y_train)
+X_fit, X_val, y_fit, y_val, _ = split_by_website(X_train, y_train, train_websites, test_size=0.25, random_state=1)
 
 TREE_STEPS = [10, 25, 50, 100, 150, 200]   # allowed values for number of trees
 DEPTH_STEPS = [2, 4, 6, 8, 12, 16, 24]      # allowed values for max depth
@@ -39,7 +33,8 @@ def heuristic(state):
     """Test one state: train a forest with these settings and return validation accuracy."""
     if state not in scores:
         trees, depth = TREE_STEPS[state[0]], DEPTH_STEPS[state[1]]
-        model = RandomForestClassifier(n_estimators=trees, max_depth=depth, random_state=42, n_jobs=-1)
+        model = RandomForestClassifier(n_estimators=trees, max_depth=depth, min_samples_leaf=3,
+                                       class_weight=CLASS_WEIGHT, random_state=42, n_jobs=-1)
         model.fit(X_fit, y_fit)
         scores[state] = model.score(X_val, y_val)
     return scores[state]

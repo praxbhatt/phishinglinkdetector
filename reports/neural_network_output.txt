@@ -1,12 +1,12 @@
-MLP with logistic activation: 92.86%
-MLP with tanh     activation: 94.57%
-MLP with relu     activation: 94.35%
+MLP with logistic activation: 84.91%
+MLP with tanh     activation: 86.06%
+MLP with relu     activation: 86.60%
 
 Test accuracy of each model:
-   Random Forest (10 trees)         96.11%
-   Decision Tree (1 tree)           95.58%
-   MLP neural network (tanh)        94.57%
-   Perceptron (1 neuron)            71.33%
+   Random Forest (50 trees)         87.76%
+   MLP neural network (relu)        86.60%
+   Decision Tree (1 tree)           84.51%
+   Perceptron (1 neuron)            69.23%
 
-Loss went from 0.562 to 0.147 in 60 epochs (backpropagation).
+Loss went from 0.559 to 0.289 in 60 epochs (backpropagation).
 Saved nn_model.pkl and reports/neural_network.json

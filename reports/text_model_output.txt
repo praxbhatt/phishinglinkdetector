@@ -1,0 +1,13 @@
+Learned from 24950 links, using 30000 pieces of text
+Accuracy of the text reader alone: 91.21% on 6256 new links
+Saved text_model.pkl
+
+Strongest pieces in https://secure-login-update.xyz/verify
+   'ogin'   +0.37  (phishing)
+   'logi'   +0.35  (phishing)
+   'ogi'    +0.34  (phishing)
+   'gin'    +0.30  (phishing)
+   'cu'     +0.28  (phishing)
+   'erif'   +0.26  (phishing)
+   'veri'   +0.26  (phishing)
+   'cure'   +0.26  (phishing)
