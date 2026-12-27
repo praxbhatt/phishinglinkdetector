@@ -39,7 +39,8 @@ No other libraries.
 - `fuzzy_logic.py` - fuzzy risk level
 - `agent.py` - the intelligent agent (perceive, think, act) used by the app
 - `build_dataset.py` - builds `data/urls.csv` from the raw public lists (only needed to rebuild)
-- `outside_test.py` - tests the model on links from lists we did not train on
+- `balance_free_hosting.py` - swaps real portfolio links and real phishing links on free hosting into `data/urls.csv` (only needed to rebuild)
+- `outside_test.py` - tests the model on links from websites we did not train on
 - `run_all.py` - runs every AI step in order and saves the proof in `reports/`
 - `AI_CONCEPTS_REPORT.md` - which syllabus AI concepts are used, where, and their results
 - `report_page.py` - the "Project report & proof" part of the website

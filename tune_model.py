@@ -16,7 +16,7 @@ import os
 
 from sklearn.ensemble import RandomForestClassifier
 
-from load_data import load_split, split_by_website
+from load_data import CLASS_WEIGHT, load_split, split_by_website
 
 # Same split as train.py. The 20% test part is NOT used here (it stays hidden).
 X_train, X_test, y_train, y_test, train_websites = load_split()
@@ -34,7 +34,7 @@ def heuristic(state):
     if state not in scores:
         trees, depth = TREE_STEPS[state[0]], DEPTH_STEPS[state[1]]
         model = RandomForestClassifier(n_estimators=trees, max_depth=depth, min_samples_leaf=3,
-                                       random_state=42, n_jobs=-1)
+                                       class_weight=CLASS_WEIGHT, random_state=42, n_jobs=-1)
         model.fit(X_fit, y_fit)
         scores[state] = model.score(X_val, y_val)
     return scores[state]

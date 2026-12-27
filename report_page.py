@@ -115,6 +115,7 @@ def show_report(load_report):
           2. Same number of safe and phishing links in every group (http / https, home page / inner page).<br>
           3. New clues about the website <b>name</b>.<br>
           4. Tested only on websites the model never saw.<br>
+          5. More real portfolio websites, because the model thought "free hosting = phishing".<br>
           The accuracy number is lower now, but it is honest. Sources: <code>data/SOURCE.md</code>.</div></div>
     </div>""")
 

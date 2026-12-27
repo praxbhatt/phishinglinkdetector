@@ -74,17 +74,18 @@ Screenshots and a short scroll video are in the `screenshots/` folder.
 
 | Test | Result |
 |------|--------|
-| Accuracy on 6,275 URLs from websites the models never saw | **93.59%** |
-| Phishing links caught in that test | 91.9% |
-| Safe links wrongly flagged in that test | 4.7% |
-| Phishing links caught from OpenPhish, a list we did not train on | 89.3% of 5,000 |
-| Safe links wrongly flagged from a programming books list we did not train on | 18.8% of 1,843 |
+| Accuracy on 6,376 URLs from websites the models never saw | **94.70%** |
+| Phishing links caught in that test | 93.7% |
+| Safe links wrongly flagged in that test | 4.2% |
+| Phishing links caught from OpenPhish, a list we did not train on | 87.8% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 22.6% of 1,873 |
+| Safe portfolio websites wrongly flagged (only websites we did not train on) | 14.2% of 1,074 |
 | Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
 
 \* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
 fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
 
-Each model alone on the same test: text reader 92.35%, Random Forest 88.29%, MLP neural network 86.58%, Decision Tree 85.59%, Perceptron 77.31%.
+Each model alone on the same test: text reader 92.97%, Random Forest 88.10%, MLP neural network 87.09%, Decision Tree 85.77%, Perceptron 73.35%.
 
 ## Why the accuracy went down from 96% (and why that is good)
 
@@ -95,11 +96,24 @@ and it wrongly flagged 84% of the book links.
 
 We fixed the data, added clues about the website name, and now test only on websites the model never saw. That gave an honest 88.29%.
 Later the text reader joined the Random Forest, and the same honest test went up to 93.59%.
+Then we fixed the portfolio problem (next part), and now it is 94.70%
+(the test links changed a little, because the data changed; on the same old links it went from 95.2% to 96.1%).
 The number is lower, but it is honest and the app works much better. Details are in `data/SOURCE.md`.
+
+## The portfolio fix
+
+The app called 55% of real portfolio websites phishing (75% on `vercel.app`). The reason was in the data: among https home
+pages we had only 54 safe links on free hosting, but 291 phishing links. So the models learned "free hosting = phishing".
+
+`balance_free_hosting.py` swapped in 600 real portfolio links and 600 real phishing links on free hosting. Now 14% of
+portfolios are flagged (2% on `vercel.app`). A missed phishing link also counts 1.25 times while the models learn.
+
+The price: the app now catches a little less of the OpenPhish list (89.0% before, 87.7% now, on the same links) and flags
+more book links (18.9% before, 22.7% now).
 
 ## Known limits
 
 - The model reads only the text of the link, not the real website.
 - Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
-  Portfolio sites on free hosting (like `name.vercel.app`) can be marked as phishing for this reason.
-- Safe login pages can look suspicious, and about 1 in 12 phishing links is missed in our test (1 in 9 on the OpenPhish list). Never use this app as your only protection.
+  About 1 in 7 portfolio websites is still marked as phishing, most of them on their own domain name.
+- Safe login pages can look suspicious, and about 1 in 16 phishing links is missed in our test (1 in 8 on the OpenPhish list). Never use this app as your only protection.

@@ -10,7 +10,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, confusion_matrix
 
 from features import FEATURE_NAMES
-from load_data import load_split
+from load_data import CLASS_WEIGHT, load_split
 
 MODEL_FILE = "model.pkl"
 
@@ -29,7 +29,8 @@ if os.path.exists("reports/tuning.json"):
     trees, depth = best["trees"], best["depth"]
     print(f"Using settings from hill climbing: {trees} trees, max depth {depth}")
 #    min_samples_leaf=3: every answer needs at least 3 examples, so one odd URL cannot make a rule.
-model = RandomForestClassifier(n_estimators=trees, max_depth=depth, min_samples_leaf=3, random_state=42, n_jobs=-1)
+model = RandomForestClassifier(n_estimators=trees, max_depth=depth, min_samples_leaf=3, class_weight=CLASS_WEIGHT,
+                               random_state=42, n_jobs=-1)
 model.fit(X_train, y_train)
 
 model.n_jobs = 1    # one URL at a time is faster without extra workers

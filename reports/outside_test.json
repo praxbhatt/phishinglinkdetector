@@ -1,8 +1,10 @@
 {
   "openphish_links": 5000,
-  "openphish_caught": 0.8928,
-  "book_links": 1843,
-  "book_false_alarms": 0.18827997829625612,
+  "openphish_caught": 0.8778,
+  "book_links": 1873,
+  "book_false_alarms": 0.22584089695675388,
+  "portfolio_links": 1074,
+  "portfolio_false_alarms": 0.1424581005586592,
   "everyday_links": 20,
   "everyday_correct": 20
 }

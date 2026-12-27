@@ -8,6 +8,7 @@
 # If we just joined them, the model would learn "https = safe", which is false.
 #
 # Run: python build_dataset.py   (needs the raw files in the raw/ folder)
+# Then: python balance_free_hosting.py
 
 import glob
 import os

@@ -538,7 +538,7 @@ outside = load_report("outside_test")
 if outside:
     st.html(f"""
     <div class="section-title reveal" style="font-size:1.3rem">The outside exam</div>
-    <div class="section-sub reveal">Links from other lists, not used to build our dataset (outside_test.py).</div>
+    <div class="section-sub reveal">Real links from websites that are not in our dataset (outside_test.py).</div>
     <div class="ai-grid">
       <div class="ai-box reveal from-left"><div class="ai-big good">{outside['everyday_correct']} of {outside['everyday_links']}</div>
         <div class="ai-text">everyday links (LinkedIn, GitHub, YouTube ...) are correct</div></div>
@@ -547,6 +547,8 @@ if outside:
       <div class="ai-box reveal from-right"><div class="ai-big bad">{outside['book_false_alarms'] * 100:.0f}% false alarms</div>
         <div class="ai-text">on {outside['book_links']:,} links to mostly small, unknown websites. This is the weak point:
           a small safe site and a new fake site can look the same from the text alone.</div></div>
+      <div class="ai-box reveal from-left"><div class="ai-big">{outside['portfolio_false_alarms'] * 100:.0f}% false alarms</div>
+        <div class="ai-text">on {outside['portfolio_links']:,} real portfolio websites we did not train on (it was 55% before we fixed the data)</div></div>
     </div>""")
 
 importance = sorted(saved["feature_importance"].items(), key=lambda pair: -pair[1])

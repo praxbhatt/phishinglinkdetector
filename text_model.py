@@ -18,7 +18,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 
 from features import split_url
-from load_data import load_split, load_urls
+from load_data import CLASS_WEIGHT, load_split, load_urls
 
 TEXT_MODEL_FILE = "text_model.pkl"
 
@@ -54,7 +54,7 @@ if __name__ == "__main__":
     # min_df=5: skip pieces that are in fewer than 5 links. max_features: keep the 30,000 most common pieces.
     text_model = make_pipeline(
         TfidfVectorizer(analyzer="char", ngram_range=(2, 4), min_df=5, max_features=30000, sublinear_tf=True),
-        LogisticRegression(alpha=0.25, max_iter=500),
+        LogisticRegression(alpha=0.25, max_iter=500, class_weight=CLASS_WEIGHT),
     )
     text_model.fit(train_urls.map(link_text), y_train)
     print(f"Learned from {len(train_urls)} links, using {len(text_model[0].vocabulary_)} pieces of text")

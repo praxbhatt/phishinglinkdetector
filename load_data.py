@@ -16,6 +16,10 @@ from features import FEATURE_NAMES, extract_features, website_of
 
 DATA_FILE = "data/urls.csv"
 
+# A missed phishing link is more dangerous than a false alarm. So while the models learn,
+# a mistake on a phishing link counts 1.25 times, and a mistake on a safe link counts once.
+CLASS_WEIGHT = {0: 1, 1: 1.25}
+
 
 def load_urls():
     """Read data/urls.csv. Stop with a clear message if the file is missing."""
