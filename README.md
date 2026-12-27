@@ -66,8 +66,8 @@ On every page:
 - A dark "hacker" theme with falling green code.
 - Scroll animations (Chrome and Edge): the hooded hacker face in the background zooms in and turns red, then zooms back out, sections zoom in
   as they appear, and a dot timeline at the bottom fills up. Click a dot to jump to a section.
-- Phones and tablets get a lighter version of the same look (last part of `style.css`), so the page does not hang: still pictures of the hacker,
-  fewer code columns, no blur, and titles that do not decode.
+- The website finds out by itself if the visitor uses a computer or a phone. A computer draws everything live. A phone gets the same look and the
+  same animations, but the hacker is made of ready pictures (`static/phone/`), so the page does not hang (last part of `style.css`).
 - Text animations (`text_effects.py` + `style.css`, no extra library): titles "decode" from random signs, words are typed in
   `[ brackets ]`, a strip of facts moves by, and buttons and boxes react to the mouse.
 

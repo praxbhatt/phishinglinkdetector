@@ -38,7 +38,12 @@ code_rain = "".join(
     f'animation-delay:-{i % 5}s">{"".join(rain_maker.choice("01") for _ in range(45))}</span>'
     for i in range(24)
 )
-st.html(f'<div class="bg">{code_rain}<div class="hacker"></div><div class="scanlines"></div></div>')
+# Phones cannot draw the moving hacker fast enough, so they get the same hacker as ready pictures in 3 colours.
+# On a computer these parts are hidden (see "Phones and tablets" in style.css).
+colours = '<i class="green"></i><i class="yellow"></i><i class="red"></i>'
+phone_hacker = (f'<div class="body">{colours}</div><div class="face"><div class="code-lines">{colours}</div>'
+                f'<div class="code-lines back">{colours}</div></div>')
+st.html(f'<div class="bg">{code_rain}<div class="hacker">{phone_hacker}</div><div class="scanlines"></div></div>')
 
 # ---------------------------------------------------------------- 2. Menu
 home = st.Page("web_pages/home.py", title="Home", default=True)
