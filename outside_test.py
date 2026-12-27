@@ -6,6 +6,7 @@
 #             repo, so we only save the result)
 #   Safe:     links from the "free-programming-books" list on GitHub
 #   Safe:     portfolio websites (one half trains the model, the other half is tested here)
+#   Safe:     real login and account pages, from two public lists (Apple and JustDeleteMe)
 #   Everyday: well-known links that a visitor of the app would probably try
 #
 # Run: python outside_test.py   (needs the raw files, see data/SOURCE.md;
@@ -20,7 +21,7 @@ import joblib
 import pandas as pd
 
 from features import website_of
-from load_data import load_urls
+from load_data import load_urls, make_features
 from team import team_answer
 from text_model import TEXT_MODEL_FILE
 
@@ -50,7 +51,7 @@ EVERYDAY_LINKS = [
 
 def read_unseen(path, seen_websites):
     """Read links, keep at most 3 per website, and skip every website from our dataset.
-    We looked at one half of the phishing and book links while improving the model. The final
+    We looked at one half of the phishing, book and account links while improving the model. The final
     score uses only the OTHER half (crc32 cuts the websites into halves). For portfolios, the
     first half is used for training. More about this in data/SOURCE.md."""
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -64,7 +65,8 @@ def read_unseen(path, seen_websites):
 
 
 if __name__ == "__main__":
-    for path in ["raw/test_openphish.txt", "raw/test_book_links.txt", "raw/portfolios.txt"]:
+    for path in ["raw/test_openphish.txt", "raw/test_book_links.txt", "raw/portfolios.txt",
+                 "raw/test_account_pages.txt"]:
         if not os.path.exists(path):
             print(f"Error: {path} is missing. See data/SOURCE.md for where to download it.")
             sys.exit(1)
@@ -79,14 +81,25 @@ if __name__ == "__main__":
     books = read_unseen("raw/test_book_links.txt", seen)
     portfolios = read_unseen("raw/portfolios.txt", seen)
     vercel = portfolios[portfolios.map(website_of).str.endswith(".vercel.app")]
+    # Account pages: well-known websites and other websites, one score for each.
+    # No link of these lists is in our data, but some famous websites are (like google.com).
+    # That is fine here: the forest sees only numbers, never the name of the website.
+    famous = read_unseen("raw/test_account_pages.txt", set())
+    famous = famous[make_features(famous)["well_known"].to_numpy() == 1]
+    others = read_unseen("raw/test_account_pages.txt", seen)
+    others = others[make_features(others)["well_known"].to_numpy() == 0]
     caught = float((phishing_chance(phishing) >= 0.5).mean())
     false_alarms = float((phishing_chance(books) >= 0.5).mean())
     portfolio_alarms = float((phishing_chance(portfolios) >= 0.5).mean())
     vercel_alarms = float((phishing_chance(vercel) >= 0.5).mean())
+    famous_alarms = float((phishing_chance(famous) >= 0.5).mean())
+    other_alarms = float((phishing_chance(others) >= 0.5).mean())
     print(f"OpenPhish:  {caught * 100:.1f}% of {len(phishing)} new phishing links caught")
     print(f"Book links: {false_alarms * 100:.1f}% of {len(books)} safe links wrongly called phishing")
     print(f"Portfolios: {portfolio_alarms * 100:.1f}% of {len(portfolios)} safe websites wrongly called phishing"
           f" (on vercel.app: {vercel_alarms * 100:.1f}% of {len(vercel)})")
+    print(f"Account pages of well-known websites: {famous_alarms * 100:.1f}% of {len(famous)} wrongly called phishing")
+    print(f"Account pages of other websites:      {other_alarms * 100:.1f}% of {len(others)} wrongly called phishing")
 
     print("\nEveryday links (phishing chance):")
     chances = phishing_chance(EVERYDAY_LINKS)
@@ -99,5 +112,7 @@ if __name__ == "__main__":
         json.dump({"openphish_links": len(phishing), "openphish_caught": caught,
                    "book_links": len(books), "book_false_alarms": false_alarms,
                    "portfolio_links": len(portfolios), "portfolio_false_alarms": portfolio_alarms,
+                   "famous_account_links": len(famous), "famous_account_false_alarms": famous_alarms,
+                   "other_account_links": len(others), "other_account_false_alarms": other_alarms,
                    "everyday_links": len(EVERYDAY_LINKS), "everyday_correct": correct}, f, indent=2)
     print("Saved reports/outside_test.json")

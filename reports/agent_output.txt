@@ -1,15 +1,15 @@
 https://www.linkedin.com/feed/
    perceive: {'length': 30, 'dot_count': 2, 'has_at': 0, 'has_https': 1, 'digit_count': 0, 'hyphen_count': 0, 'path_depth': 1, 'suspicious_word_count': 0, 'php_page': 0, 'has_ip': 0, 'name_length': 8, 'name_digits': 0, 'name_hyphens': 0, 'subdomain_count': 0, 'common_ending': 1, 'free_hosting': 0, 'brand_lookalike': 0, 'well_known': 1}  words: []
-   think:    both together 10.0% phishing, text reader not asked, forest 10.0% (0/25 trees), neural net 6.8%, expert: SAFE (by default), fuzzy risk 10.0 LOW
-   act:      SAFE (90.0%) - This link looks normal. Still, stay careful with passwords.
+   think:    both together 4.3% phishing, text reader not asked, forest 4.3% (0/50 trees), neural net 8.2%, expert: SAFE (by default), fuzzy risk 10.0 LOW
+   act:      SAFE (95.7%) - This link looks normal. Still, stay careful with passwords.
 
 http://192.168.1.1/login@bank
    perceive: {'length': 29, 'dot_count': 3, 'has_at': 0, 'has_https': 0, 'digit_count': 8, 'hyphen_count': 0, 'path_depth': 1, 'suspicious_word_count': 2, 'php_page': 0, 'has_ip': 1, 'name_length': 11, 'name_digits': 8, 'name_hyphens': 0, 'subdomain_count': 0, 'common_ending': 0, 'free_hosting': 0, 'brand_lookalike': 0, 'well_known': 0}  words: ['login', 'bank']
-   think:    both together 100.0% phishing, text reader 99.9%, forest 100.0% (25/25 trees), neural net 100.0%, expert: PHISHING, fuzzy risk 90.0 HIGH
+   think:    both together 100.0% phishing, text reader 99.9%, forest 100.0% (50/50 trees), neural net 100.0%, expert: PHISHING, fuzzy risk 90.0 HIGH
    act:      PHISHING (100.0%) - Do not open this link or type a password on it.
 
 https://paypa1.com/login
    perceive: {'length': 24, 'dot_count': 1, 'has_at': 0, 'has_https': 1, 'digit_count': 1, 'hyphen_count': 0, 'path_depth': 1, 'suspicious_word_count': 1, 'php_page': 0, 'has_ip': 0, 'name_length': 6, 'name_digits': 1, 'name_hyphens': 0, 'subdomain_count': 0, 'common_ending': 1, 'free_hosting': 0, 'brand_lookalike': 1, 'well_known': 0}  words: ['login']
-   think:    both together 93.4% phishing, text reader 100.0%, forest 86.9% (22/25 trees), neural net 99.9%, expert: PHISHING, fuzzy risk 90.0 HIGH
-   act:      PHISHING (93.4%) - Do not open this link or type a password on it.
+   think:    both together 94.4% phishing, text reader 100.0%, forest 88.9% (46/50 trees), neural net 99.9%, expert: PHISHING, fuzzy risk 90.0 HIGH
+   act:      PHISHING (94.4%) - Do not open this link or type a password on it.
 

@@ -1,35 +1,35 @@
 Loaded 31206 URLs, 18 features each
-Training on 24830 URLs, testing on 6376 URLs from websites the model never saw
-Using settings from hill climbing: 25 trees, max depth 16
+Training on 25009 URLs, testing on 6197 URLs from websites the model never saw
+Using settings from hill climbing: 50 trees, max depth 24
 
-Accuracy: 88.10%
+Accuracy: 87.78%
 
 Confusion matrix:
                     predicted safe   predicted phishing
-   real safe                  2835                  343
-   real phishing               416                 2782
+   real safe                  2741                  383
+   real phishing               374                 2699
 
-Phishing links caught:   87.0%
-Safe links called phishing (false alarms): 10.8%
+Phishing links caught:   87.8%
+Safe links called phishing (false alarms): 12.3%
 
 Feature importance (higher = used more):
-   hyphen_count           0.185
-   name_digits            0.099
-   name_hyphens           0.089
-   length                 0.081
-   suspicious_word_count  0.080
-   digit_count            0.067
-   name_length            0.064
-   php_page               0.053
-   well_known             0.049
-   path_depth             0.044
-   common_ending          0.044
-   dot_count              0.032
-   brand_lookalike        0.031
-   subdomain_count        0.030
-   has_https              0.029
-   free_hosting           0.018
-   has_ip                 0.005
+   hyphen_count           0.172
+   length                 0.102
+   name_hyphens           0.090
+   name_digits            0.085
+   name_length            0.085
+   suspicious_word_count  0.076
+   digit_count            0.070
+   path_depth             0.057
+   php_page               0.046
+   well_known             0.045
+   common_ending          0.039
+   has_https              0.032
+   dot_count              0.030
+   subdomain_count        0.029
+   free_hosting           0.019
+   brand_lookalike        0.018
+   has_ip                 0.003
    has_at                 0.000
 
 Model saved to model.pkl

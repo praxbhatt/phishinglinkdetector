@@ -60,7 +60,18 @@ FREE_HOSTING = {
     "myshopify.com", "netlify.app", "ngrok.io", "pages.dev", "r2.dev", "repl.co", "square.site",
     "surge.sh", "vercel.app", "web.app", "webflow.io", "weebly.com", "weeblysite.com", "wixsite.com",
     "wixstudio.com", "wordpress.com", "workers.dev", "yolasite.com",
+    # These are also in the list of the most visited websites, but anyone can make a site under
+    # them (like sbi-login.my.id). So a site there is not "well known". (See data/SOURCE.md)
+    "amazonaws.com", "awsapprunner.com", "azurefd.net", "azurestaticapps.net", "backblazeb2.com",
+    "cloudfront.net", "cloudwaysapps.com", "contaboserver.net", "ct.ws", "digitaloceanspaces.com",
+    "eu.cc", "eu.org", "fastly.net", "jimdofree.com", "kesug.com", "my.id", "mydomain.zone",
+    "myftpupload.com", "myqcloud.com", "mytemp.website", "netsons.org", "onrender.com",
+    "quickconnect.to", "qzz.io", "site.pro", "squarespace.com", "sslip.io", "temporary.site",
+    "tw1.ru", "web.id", "work.gd", "wpenginepowered.com", "wuaze.com", "za.com", "zelcore.io",
 }
+
+# Anyone can publish a page here too, but the name is Google's. So we do not call it "well known".
+PUBLIC_PAGES = {"sites.google.com"}
 
 # Brands that phishing sites often copy.
 BRANDS = {
@@ -100,6 +111,7 @@ def split_name(host):
     """Cut a website name into (sub-domains, main name, ending).
     'www.shop.bbc.co.uk' -> (['shop'], 'bbc', 'co.uk')"""
     host = host.split("@")[-1].split(":")[0].strip(".")     # remove user@ and :port
+    host = host.removeprefix("www.")
     parts = host.split(".")
     if IP_PATTERN.match(host) or len(parts) == 1:
         return [], host, ""
@@ -108,8 +120,7 @@ def split_name(host):
         two_part = ".".join(parts[-2:])
         if two_part in FREE_HOSTING | OFFICIAL_ENDINGS or (len(parts[-1]) == 2 and parts[-2] in SECOND_LEVEL):
             ending_size = 2
-    subdomains = [p for p in parts[:-ending_size - 1] if p != "www"]
-    return subdomains, parts[-ending_size - 1], ".".join(parts[-ending_size:])
+    return parts[:-ending_size - 1], parts[-ending_size - 1], ".".join(parts[-ending_size:])
 
 
 def website_of(url):
@@ -126,14 +137,16 @@ def is_official_bank(host):
 
 def is_well_known(host):
     """True if the website is in the list of the most visited websites, or is an official bank."""
-    _, name, ending = split_name(host)
+    subdomains, name, ending = split_name(host)
+    if ".".join(subdomains + [name, ending]) in PUBLIC_PAGES:
+        return False
     return f"{name}.{ending}" in TOP_SITES or is_official_bank(host)
 
 
 def worrying_words(url):
-    """The suspicious words in a link (see nlp.py). On an official bank website,
-    words like "bank" and "login" are normal, so there we do not count them."""
-    return [] if is_official_bank(split_url(url)[1]) else suspicious_words(url)
+    """The suspicious words in a link (see nlp.py). On a well-known website or an official bank,
+    words like "login" and "account" are normal, so there we do not count them."""
+    return [] if is_well_known(split_url(url)[1]) else suspicious_words(url)
 
 
 def one_letter_away(a, b):
@@ -207,3 +220,11 @@ if __name__ == "__main__":
     for name in ["sbi-bank.in", "sbi.bank.in.evil.com", "onlinesbi.sbi.evil.com", "sbi.bank.in@evil.com"]:
         assert not is_official_bank(name), f"{name} is a fake bank"
     print("Bank tests passed")
+
+    # Login words are normal on a famous website, but not on a website that anyone can make.
+    for link in ["https://accounts.google.com/signin", "https://www.linkedin.com/login"]:
+        assert worrying_words(link) == [], f"{link} is a real login page"
+    for link in ["https://google.com.signin.xyz/login", "https://www.google.com@evil.xyz/login",
+                 "https://sbi-login.my.id/", "https://sites.google.com/view/paypal-login"]:
+        assert worrying_words(link), f"{link} can be made by anyone"
+    print("Login page tests passed")

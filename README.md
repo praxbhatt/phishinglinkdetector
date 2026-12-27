@@ -74,18 +74,20 @@ Screenshots and a short scroll video are in the `screenshots/` folder.
 
 | Test | Result |
 |------|--------|
-| Accuracy on 6,376 URLs from websites the models never saw | **94.70%** |
-| Phishing links caught in that test | 93.7% |
-| Safe links wrongly flagged in that test | 4.2% |
-| Phishing links caught from OpenPhish, a list we did not train on | 87.8% of 5,000 |
-| Safe links wrongly flagged from a programming books list we did not train on | 22.6% of 1,873 |
-| Safe portfolio websites wrongly flagged (only websites we did not train on) | 14.2% of 1,074 |
+| Accuracy on 6,197 URLs from websites the models never saw | **93.77%** |
+| Phishing links caught in that test | 93.6% |
+| Safe links wrongly flagged in that test | 6.1% |
+| Phishing links caught from OpenPhish, a list we did not train on | 87.6% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 24.2% of 1,875 |
+| Safe portfolio websites wrongly flagged (only websites we did not train on) | 17.3% of 1,083 |
+| Real login and account pages of well-known websites wrongly flagged | 4.0% of 784 |
+| Real login and account pages of other websites wrongly flagged | 57.8% of 934 |
 | Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
 
 \* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
 fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
 
-Each model alone on the same test: text reader 92.97%, Random Forest 88.10%, MLP neural network 87.09%, Decision Tree 85.77%, Perceptron 73.35%.
+Each model alone on the same test: text reader 91.96%, Random Forest 87.78%, MLP neural network 85.74%, Decision Tree 84.99%, Perceptron 75.92%.
 
 ## Why the accuracy went down from 96% (and why that is good)
 
@@ -96,8 +98,11 @@ and it wrongly flagged 84% of the book links.
 
 We fixed the data, added clues about the website name, and now test only on websites the model never saw. That gave an honest 88.29%.
 Later the text reader joined the Random Forest, and the same honest test went up to 93.59%.
-Then we fixed the portfolio problem (next part), and now it is 94.70%
-(the test links changed a little, because the data changed; on the same old links it went from 95.2% to 96.1%).
+After the portfolio fix (next part) it was 94.70%, and after the login page fix it is 93.77%.
+
+**Read it as "about 94%".** The model did not get worse with the login page fix. The fix changed which websites are in the
+test part, and some tests are easier than others. We checked this with 5 different splits: before and after the fix, the
+average is the same (93.8%), and one split can give anything from 93.4% to 94.4%.
 The number is lower, but it is honest and the app works much better. Details are in `data/SOURCE.md`.
 
 ## The portfolio fix
@@ -105,15 +110,27 @@ The number is lower, but it is honest and the app works much better. Details are
 The app called 55% of real portfolio websites phishing (75% on `vercel.app`). The reason was in the data: among https home
 pages we had only 54 safe links on free hosting, but 291 phishing links. So the models learned "free hosting = phishing".
 
-`balance_free_hosting.py` swapped in 600 real portfolio links and 600 real phishing links on free hosting. Now 14% of
-portfolios are flagged (2% on `vercel.app`). A missed phishing link also counts 1.25 times while the models learn.
+`balance_free_hosting.py` swapped in 600 real portfolio links and 600 real phishing links on free hosting. Right after
+that, 14% of portfolios were flagged (2% on `vercel.app`). A missed phishing link also counts 1.25 times while the models learn.
 
-The price: the app now catches a little less of the OpenPhish list (89.0% before, 87.7% now, on the same links) and flags
-more book links (18.9% before, 22.7% now).
+The price: the app caught a little less of the OpenPhish list (89.0% before, 87.7% after, on the same links) and flagged
+more book links (18.9% before, 22.7% after).
+
+## The login page fix
+
+The app called the real Google and LinkedIn login pages phishing, because it counted words like `login` as warning signs
+everywhere. But on a famous website these words are normal. Two changes in `features.py`:
+
+1. On a well-known website, suspicious words are not counted.
+2. Under some well-known names anyone can make a site (like `my.id` or `onrender.com`). They now count as free hosting,
+   so `sbi-login.my.id` is still phishing.
+
+On the same links, wrongly flagged login and account pages of well-known websites went from 35% to 4%.
 
 ## Known limits
 
 - The model reads only the text of the link, not the real website.
 - Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
-  About 1 in 7 portfolio websites is still marked as phishing, most of them on their own domain name.
-- Safe login pages can look suspicious, and about 1 in 16 phishing links is missed in our test (1 in 8 on the OpenPhish list). Never use this app as your only protection.
+  About 1 in 6 portfolio websites is still marked as phishing, most of them on their own domain name.
+- Login pages of smaller websites are often marked as phishing by mistake (58% in our test). They look just like fake ones.
+- About 1 in 16 phishing links is missed in our test (1 in 8 on the OpenPhish list). Never use this app as your only protection.

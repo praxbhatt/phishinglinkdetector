@@ -69,7 +69,7 @@ FEATURE_INFO = {
     "digit_count":           ("#️⃣", "Digits", "Many digits are common in random fake links."),
     "hyphen_count":          ("➖", "Hyphens", "Normal in article links, so only very many count."),
     "path_depth":            ("📂", "Folders", "How deep the page is: /a/b/c = 3."),
-    "suspicious_word_count": ("🗣️", "Suspicious words", "Words like login, verify or account (NLP)."),
+    "suspicious_word_count": ("🗣️", "Suspicious words", "Words like login, verify or account (NLP). Normal on well-known sites, so not counted there."),
     "php_page":              ("🐘", "Is a .php page", "Attackers often upload one .php page to a hacked site."),
     "has_ip":                ("🔢", "Has IP address", "Real websites use names, not raw numbers."),
     "name_length":           ("📐", "Name length", "Fake websites often have long names."),
@@ -549,6 +549,10 @@ if outside:
           a small safe site and a new fake site can look the same from the text alone.</div></div>
       <div class="ai-box reveal from-left"><div class="ai-big">{outside['portfolio_false_alarms'] * 100:.0f}% false alarms</div>
         <div class="ai-text">on {outside['portfolio_links']:,} real portfolio websites we did not train on (it was 55% before we fixed the data)</div></div>
+      <div class="ai-box reveal"><div class="ai-big good">{outside['famous_account_false_alarms'] * 100:.0f}% false alarms</div>
+        <div class="ai-text">on {outside['famous_account_links']:,} real login and account pages of well-known websites (it was 35%)</div></div>
+      <div class="ai-box reveal from-right"><div class="ai-big bad">{outside['other_account_false_alarms'] * 100:.0f}% false alarms</div>
+        <div class="ai-text">on {outside['other_account_links']:,} real login and account pages of smaller websites. They look just like fake ones.</div></div>
     </div>""")
 
 importance = sorted(saved["feature_importance"].items(), key=lambda pair: -pair[1])

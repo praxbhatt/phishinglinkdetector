@@ -1,13 +1,13 @@
-Tested on 6376 links from websites the models never saw
+Tested on 6197 links from websites the models never saw
 
                       accuracy   phishing caught   false alarms
-Random Forest alone     88.10%             87.0%          10.8%
-Text reader alone       92.97%             94.0%           8.1%
-Both together           94.70%             93.7%           4.2%
+Random Forest alone     87.78%             87.8%          12.3%
+Text reader alone       91.96%             93.9%          10.0%
+Both together           93.77%             93.6%           6.1%
 
 Confusion matrix of both together:
                     predicted safe   predicted phishing
-   real safe                  3043                  135
-   real phishing               203                 2995
+   real safe                  2934                  190
+   real phishing               196                 2877
 
 Saved reports/team.json

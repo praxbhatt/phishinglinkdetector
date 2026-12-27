@@ -1,6 +1,6 @@
 # Where the data comes from
 
-`urls.csv` has 31,206 real URLs from 20,488 websites (columns `url`, `label`).
+`urls.csv` has 31,206 real URLs from 20,518 websites (columns `url`, `label`).
 Half are safe (0), half are phishing (1). No URL in it was made up.
 `build_dataset.py` builds it from the public lists below, and `balance_free_hosting.py` swaps in 1,200 links (see "The portfolio fix").
 
@@ -25,6 +25,13 @@ They are facts we looked up, not something the model learned: no link in `urls.c
 |--------|----------------|--------|
 | `.bank.in` | only banks. The Reserve Bank of India told all banks in India to move to it by 31 October 2025 | RBI circular, 22 April 2025: https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12837 |
 | `.sbi` | only State Bank of India, which owns the ending | IANA: https://www.iana.org/domains/root/db/sbi.html |
+
+## Names under which anyone can make a website
+
+Some names in `top_sites.txt` are not one website. Anyone can make a site under them, like `sbi-login.my.id`.
+`features.py` counts them as free hosting (the second part of `FREE_HOSTING`), not as well known. How we chose the 35 names:
+they are in `top_sites.txt`, and phishing links in the first half of the OpenPhish list used 15 or more different
+sub-domains of them. `sites.google.com` has its own rule (`PUBLIC_PAGES`), because there anyone can publish a page.
 
 ## What was wrong with the first dataset
 
@@ -71,7 +78,11 @@ then run `build_dataset.py` and after it `balance_free_hosting.py`:
 | `phishing_links.txt`, `phishing_domains.txt` | Phishing.Database active links and active domains |
 | `portfolios.txt` | all links in the README of `emmabostian/developer-portfolios`, one per line |
 | `umbrella_top_1m.zip` | the Cisco Umbrella list |
+| `test_account_pages.txt` | only for `outside_test.py`: real login and account pages, all links in `quirks/change-password-URLs.json` of https://github.com/apple/password-manager-resources and all `url` values in `_data/sites.json` of https://github.com/jdm-contrib/jdm (both MIT) |
 | `test_openphish.txt`, `test_book_links.txt` | only for `outside_test.py`: links from https://github.com/openphish/public_feed (August 2025 to December 2026) and https://github.com/EbookFoundation/free-programming-books (all links in the `.md` files of `books`, `courses`, `casts` and `more`) |
+
+`urls.csv` was made before we added the official bank endings and the 35 names above. Both change which links belong to the
+same website, so a rebuild today gives a slightly different file.
 
 OpenPhish is for non-commercial use, so its links are **not** saved in this repo. Only the test result is.
 

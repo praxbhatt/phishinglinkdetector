@@ -116,6 +116,7 @@ def show_report(load_report):
           3. New clues about the website <b>name</b>.<br>
           4. Tested only on websites the model never saw.<br>
           5. More real portfolio websites, because the model thought "free hosting = phishing".<br>
+          6. Words like "login" do not count on well-known websites, because there they are normal.<br>
           The accuracy number is lower now, but it is honest. Sources: <code>data/SOURCE.md</code>.</div></div>
     </div>""")
 
