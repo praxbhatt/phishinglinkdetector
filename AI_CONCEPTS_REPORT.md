@@ -267,7 +267,7 @@ Both together           93.77%             93.6%           6.1%
 **One exception:** for well-known websites and official banks only the Random Forest is asked. The text reader learned that
 fakes copy names like "sbi", so it gives the real `sbi.bank.in` 90% phishing. It cannot know who owns a website.
 
-**The outside exam** (`outside_test.py`, `reports/outside_test_output.txt`) uses links from websites we did not train on:
+**The outside exam** (`outside_test.py`, `reports/outside_test_output.txt`) uses real links we did not train on:
 ```text
 OpenPhish:  87.6% of 5000 new phishing links caught
 Book links: 24.2% of 1875 safe links wrongly called phishing

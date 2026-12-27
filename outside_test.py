@@ -1,5 +1,5 @@
 # outside_test.py
-# The hardest test: real links from websites that are NOT in data/urls.csv.
+# The hardest test: real links that are NOT in data/urls.csv.
 # A model can do well on its own dataset and still fail in real life, so we check it here.
 #
 #   Phishing: OpenPhish community feed (its rules do not let us copy the links into this

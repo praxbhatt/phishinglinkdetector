@@ -538,7 +538,7 @@ outside = load_report("outside_test")
 if outside:
     st.html(f"""
     <div class="section-title reveal" style="font-size:1.3rem">The outside exam</div>
-    <div class="section-sub reveal">Real links from websites that are not in our dataset (outside_test.py).</div>
+    <div class="section-sub reveal">Real links that are not in our dataset (outside_test.py).</div>
     <div class="ai-grid">
       <div class="ai-box reveal from-left"><div class="ai-big good">{outside['everyday_correct']} of {outside['everyday_links']}</div>
         <div class="ai-text">everyday links (LinkedIn, GitHub, YouTube ...) are correct</div></div>
