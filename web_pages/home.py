@@ -77,6 +77,7 @@ st.html(f"""
     {typing(["safe", "real", "trusted"])}<br>or is it <span class="hl bad glitch" data-text="phishing">phishing</span>?</div>
   <div class="hero-sub">Paste any link. One AI model checks {len(FEATURE_NAMES)} clues, another one reads
   the letters, and together they tell you the answer with a confidence score.</div>
+  <a class="scroll-hint" href="#part-1">Check your link below {ARROWS}</a>
   <div class="stats">
     <div class="stat"><div class="stat-value"><span class="count" style="--target:{int(accuracy)}"></span>.{int(round(accuracy % 1 * 100)):02d}%</div>
       <div class="stat-label">accuracy on websites it never saw</div></div>
@@ -85,7 +86,6 @@ st.html(f"""
     <div class="stat"><div class="stat-value"><span class="count" style="--target:{len(FEATURE_NAMES)}"></span></div>
       <div class="stat-label">clues checked per URL</div></div>
   </div>
-  <a class="scroll-hint" href="#part-1">Check your link below {ARROWS}</a>
 </div>
 """)
 

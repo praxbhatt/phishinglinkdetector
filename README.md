@@ -52,7 +52,7 @@ Five pages, with a menu at the top:
   and see Safe or Phishing with an animated confidence ring and the warning signs. **Test the AI** checks 10 real links at once,
   from websites the AI never saw while it learned (`test_links.py`), and shows how many it got right and wrong.
   Yellow means "click here": only the link checker and the way to it are yellow. On a phone, each box at the end shows a small picture of its page.
-- **Full scan** (`web_pages/full_scan.py`): everything about the link you just checked. A "scan.log" terminal, 18 clue cards
+- **Full scan** (`web_pages/full_scan.py`): everything about the link you just checked (or an example, if you did not check one). A "scan.log" terminal, 18 clue cards
   (warning signs first, in yellow), the questions one decision tree asked, every tree's vote, the neural network,
   expert system and fuzzy logic opinions, live forward and backward chaining, and a history of your checks.
 - **AI concepts** (`web_pages/ai_concepts.py`): how it works in 4 steps, a pretend link to play with, and every AI concept
@@ -76,7 +76,7 @@ Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-mi
 
 | Page | Screenshots |
 |---|---|
-| Home | 1, 2, 3, 4 (phone), 18 (test the AI), 14 |
+| Home | 1, 2, 3, 4 and 21 (phone), 18 (test the AI), 14 |
 | Full scan | 15, 5, 13, 9, 6 |
 | AI concepts | 16, 7, 8 |
 | Code | 19, 20 |

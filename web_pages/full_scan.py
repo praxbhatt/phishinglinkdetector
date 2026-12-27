@@ -11,12 +11,13 @@ from features import FEATURE_NAMES
 from site_data import FEATURE_INFO, get_agent, get_model, shown_value
 from text_effects import big_title, dot_timeline
 
+# Without a checked link the page would be empty. So it shows the scan of an example link.
 url = st.session_state.checked_url
-if not st.session_state.checked or link_problem(url):
-    st.html(big_title(1, 1, "FULL SCAN", "No link to scan yet.", "Check a link on the Home page first. Then its full scan is here."))
-    with st.container(key="go-home"):
-        st.page_link("web_pages/home.py", label="Go to the link checker")
-    st.stop()
+is_example = not st.session_state.checked or bool(link_problem(url))
+if is_example:
+    url = "https://paypa1.com/login"
+history = st.session_state.history
+parts = 4 if history else 3             # the last part is the list of checked links
 
 # The same agent cycle as on the first page: perceive -> think -> act (see agent.py)
 model = get_model()["model"]
@@ -29,10 +30,15 @@ flags = thoughts["signs"]
 fuzzy = thoughts["fuzzy"]
 kind = "phishing" if is_phishing else "safe"
 
-st.html(dot_timeline(["Scan", "Clues", "The AI", "Your checks"], first=1))
-st.html(big_title(1, 4, "FULL SCAN", "Your link, line by line.",
+st.html(dot_timeline(["Scan", "Clues", "The AI", "Your checks"][:parts], first=1))
+st.html(big_title(1, parts, "FULL SCAN", "An example, line by line." if is_example else "Your link, line by line.",
+                  ("You did not check a link yet, so this is an example. Never open it.<br>" if is_example else "") +
                   f'<b class="verdict-small {kind}">{"Phishing" if is_phishing else "Safe"} {confidence:.1f}%</b> '
                   f'<span class="result-url">{html.escape(url)}</span>'))
+
+if is_example:
+    with st.container(key="go-home"):
+        st.page_link("web_pages/home.py", label="Check your own link")
 
 # ------------------------------------------------------------ 1. Scan terminal
 # A small "hacker terminal" that types out the real scan, line by line.
@@ -54,7 +60,7 @@ st.html(f'<div class="terminal"><div class="term-bar"><span></span><span></span>
         f'<b>scan.log</b></div>{term_rows}</div>')
 
 # ------------------------------------------------------------ 2. Feature cards
-st.html(big_title(2, 4, "WHAT THE MODEL LOOKED AT", f"One link. {len(FEATURE_NAMES)} clues.",
+st.html(big_title(2, parts, "WHAT THE MODEL LOOKED AT", f"One link. {len(FEATURE_NAMES)} clues.",
                   f"The {len(FEATURE_NAMES)} numbers made from this URL. "
                   "Yellow = a common warning sign, green = looks normal."))
 cards = []
@@ -74,7 +80,7 @@ for i, name in enumerate(sorted(FEATURE_NAMES, key=lambda n: n not in flags)):  
 st.html('<div class="cards">' + "".join(cards) + "</div>")
 
 # ------------------------------------------------------------ 3. AI behind this answer
-st.html(big_title(3, 4, "THE AI BEHIND THIS ANSWER", "Many opinions. One answer.",
+st.html(big_title(3, parts, "THE AI BEHIND THIS ANSWER", "Many opinions. One answer.",
                   "Every AI technique in this project looked at your link. "
                   "The small tag on each box shows the syllabus unit."))
 
@@ -194,21 +200,20 @@ st.html(f"""
     (default / non-monotonic reasoning: the answer can change when new facts appear).</div>
 </div>""")
 
-
 # ------------------------------------------------------------ 4. History
-st.html(big_title(4, 4, "YOUR CHECKS", "Every link you tested.",
-                  "Every URL you checked in this visit. Click a column to sort."))
-with st.container(key="reveal-history"):
-    st.dataframe(
-        pd.DataFrame(st.session_state.history),
-        hide_index=True,
-        use_container_width=True,
-        column_config={
-            "Phishing chance": st.column_config.ProgressColumn(
-                "Phishing chance", format="%.1f%%", min_value=0, max_value=100),
-        },
-    )
-    if st.button("Clear history"):
-        st.session_state.history = []
-        st.rerun()
-
+if history:
+    st.html(big_title(4, 4, "YOUR CHECKS", "Every link you tested.",
+                      "Every URL you checked in this visit. Click a column to sort."))
+    with st.container(key="reveal-history"):
+        st.dataframe(
+            pd.DataFrame(history),
+            hide_index=True,
+            use_container_width=True,
+            column_config={
+                "Phishing chance": st.column_config.ProgressColumn(
+                    "Phishing chance", format="%.1f%%", min_value=0, max_value=100),
+            },
+        )
+        if st.button("Clear history"):
+            st.session_state.history = []
+            st.rerun()

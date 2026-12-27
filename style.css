@@ -137,7 +137,9 @@ html, body { background: linear-gradient(120deg, var(--bg-1), var(--bg-2)); }
   background: linear-gradient(var(--text) 0 0) no-repeat 0 0 / 0% 100% var(--blue); transition: background-size .35s, border-radius .35s; }
 .st-key-last-banner a:hover, .st-key-go-scan a:hover, .st-key-go-home a:hover { background-size: 100% 100%; border-radius: 6px; }
 .st-key-last-banner a p, .st-key-go-scan a p, .st-key-go-home a p { color: #021a0d; font: 800 1rem "JetBrains Mono", monospace; }
-/* The three boxes on the first page */
+/* These two lead to the link checker, so they are yellow like it. */
+.st-key-last-banner a, .st-key-go-home a { --blue: var(--go); box-shadow: 0 8px 20px rgba(255,214,10,.3); }
+/* The four boxes on the first page */
 [class*="st-key-tile"] { justify-content: space-between; background-color: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 1.2rem 1.3rem; }
 [class*="st-key-tile"] a { padding: 0; background: transparent; transition: translate .25s; }
 [class*="st-key-tile"] a p { color: var(--blue); font: 700 .95rem "JetBrains Mono", monospace; }
@@ -181,13 +183,13 @@ html, body { background: linear-gradient(120deg, var(--bg-1), var(--bg-2)); }
 .hero-sub { color: var(--muted); font-size: 1.15rem; max-width: 560px; animation: rise .9s .2s ease-out both; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 
-.stats { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 2rem; max-width: 640px; }
+.stats { display: flex; flex-wrap: wrap; gap: .9rem; margin-top: 1.4rem; max-width: 640px; }
 .stat { flex: 1 1 160px; background: rgba(10,19,15,.85); border: 1px solid var(--line); border-radius: 20px; padding: 1rem 1.2rem;
   box-shadow: 0 8px 24px rgba(0,230,118,.10); animation: rise .9s .35s ease-out both; }
 .stat-value { font-size: 2rem; font-weight: 800; color: var(--blue); }
 .stat-label { color: var(--muted); font-size: .9rem; }
 .hero .pill { --blue: var(--go); box-shadow: 0 8px 20px rgba(255,214,10,.3); }
-.scroll-hint { display: flex; align-items: center; gap: .7rem; width: fit-content; margin-top: auto; padding-top: 2rem;
+.scroll-hint { display: flex; align-items: center; gap: .7rem; width: fit-content; margin-top: 1.4rem;
   color: var(--go) !important; text-decoration: none !important; font: 700 1rem "JetBrains Mono", monospace; }
 /* The dot of the link checker is yellow too. */
 .stApp:has(.hero) .tl-dot.d1 { --blue: var(--go); --pink: var(--go); }
