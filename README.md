@@ -59,8 +59,8 @@ Five pages, with a menu at the top:
   of the syllabus with its file and real results (model comparison, loss curve, K-Means groups, hill climbing path).
 - **Code** (`web_pages/code_and_data.py`): the proof. Facts about both trained models, where every link comes from, a table with
   all 31,206 links, the 6 training steps with their real code, a button that trains a new model right now, and the code of every file.
-- **Report** (`web_pages/report.py`): confusion matrix, the outside exam, which clues matter most, syllabus coverage,
-  data exploration, the data fix story, the expert system rules, and a fuzzy logic playground.
+- **Report** (`web_pages/report.py`): confusion matrix, the outside exam, the look-alike exam, which clues matter most,
+  syllabus coverage, data exploration, the data fix story, the expert system rules, and a fuzzy logic playground.
 
 On every page:
 
@@ -80,7 +80,7 @@ Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-mi
 | Full scan | 15, 5, 13, 9, 6 |
 | AI concepts | 16, 7, 8 |
 | Code | 19, 20 |
-| Report | 17, 12, 10, 11 |
+| Report | 17, 12, 22, 10, 11 |
 
 ## How it works (5 steps)
 
@@ -89,29 +89,30 @@ Screenshots are in the `screenshots/` folder, and `scroll_demo.webm` is a one-mi
 2. `train.py` does this for 31,206 real URLs in `data/urls.csv` (half safe, half phishing).
 3. It trains a Random Forest (settings found by hill climbing) on 80% of the websites and tests it on the other 20%.
 4. `text_model.py` trains a second model, the text reader. It does not see the numbers, it learns from the letters of the link.
-5. `app.py` asks both models and shows the average of their answers (`team.py`). For well-known websites and official
-   banks it only asks the Random Forest, because the text reader cannot know who owns a website.
+5. `app.py` asks both models and shows the average of their answers (`team.py`). If the name copies a brand (`paypa1.com`),
+   the higher chance of the two counts. For well-known websites and official banks it only asks the Random Forest,
+   because the text reader cannot know who owns a website.
    If the text is not a link (like `x`), `check_link.py` stops it first and the app asks for a real link.
 
 ## Results
 
 | Test | Result |
 |------|--------|
-| Accuracy on 6,256 URLs from websites the models never saw | **93.14%** |
-| Phishing links caught in that test | 92.8% |
+| Accuracy on 6,256 URLs from websites the models never saw | **93.21%** |
+| Phishing links caught in that test | 92.9% |
 | Safe links wrongly flagged in that test | 6.5% |
-| Phishing links caught from OpenPhish, a list we did not train on | 86.6% of 5,000 |
-| Safe links wrongly flagged from a programming books list we did not train on | 22.9% of 1,875 |
-| Safe portfolio websites wrongly flagged (only websites we did not train on) | 16.2% of 1,084 |
-| Real login and account pages of well-known websites wrongly flagged | 5.7% of 784 |
-| Real login and account pages of other websites wrongly flagged | 29.2% of 934 |
+| Phishing links caught from OpenPhish, a list we did not train on | 86.9% of 5,000 |
+| Safe links wrongly flagged from a programming books list we did not train on | 23.5% of 1,850 |
+| Safe portfolio websites wrongly flagged (only websites we did not train on) | 15.8% of 1,074 |
+| Real login and account pages of well-known websites wrongly flagged | 5.5% of 784 |
+| Real login and account pages of other websites wrongly flagged | 28.8% of 937 |
 | Everyday links (LinkedIn, GitHub, YouTube ...) | 20 of 20 correct* |
 
 \* It was 19 of 20. The wrong one was SBI's real banking site, `onlinesbi.sbi`. We saw that mistake in this test and
 fixed it with the bank endings `.bank.in` and `.sbi`, which only real banks can get (see `data/SOURCE.md`).
 Later `w3schools.com` was wrong once too. We fixed it with a rule for all well-known names (see "The login page fix").
 
-Each model alone on the same test: text reader 91.21%, Random Forest 87.76%, MLP neural network 86.60%, Decision Tree 84.51%, Perceptron 69.23%.
+Each model alone on the same test: text reader 91.21%, Random Forest 87.80%, MLP neural network 86.65%, Decision Tree 84.81%, Perceptron 79.70%.
 
 ## Why the accuracy went down from 96% (and why that is good)
 
@@ -122,7 +123,7 @@ and it wrongly flagged 84% of the book links.
 
 We fixed the data, added clues about the website name, and now test only on websites the model never saw. That gave an honest 88.29%.
 Later the text reader joined the Random Forest, and the same honest test went up to 93.59%.
-After the portfolio fix (next part) it was 94.70%, and after the two login page fixes it is 93.14%.
+After the portfolio fix (next part) it was 94.70%, after the two login page fixes 93.14%, and after the look-alike names fix it is 93.21%.
 
 **Read it as "between 93% and 94%".** Every fix changes which websites are in the test part, and some tests are easier than
 others: one split can give anything from 92.9% to 94.4%. So we compared before and after each login page fix on
@@ -157,10 +158,35 @@ data were phishing. `add_login_pages.py` swapped in 300 real login and account p
 In the same step we found that a digit in a well-known name (`w3schools.com`) counted as a warning sign, like in `paypa1.com`.
 Now it does not count there. The price: a few more phishing links on well-known names with a digit get through.
 
+## The look-alike names fix
+
+Someone asked how the app handles **typosquatting** (`paypla.com`) and **homographs** (a Cyrillic letter that looks like a normal one).
+We had no test for that, so we wrote one: `lookalike_test.py`. It makes fake names of the brands we know and asks for the bare
+home page. These names are made up, so they are **only** for this test: never saved in `data/`, never used for training.
+
+| Trick | Caught before | Caught now |
+|-------|---------------|------------|
+| Digit for a letter (`paypa1`) | 71% | 100% |
+| One letter missing (`paypl`) | 46% | 90% |
+| One letter twice (`payppal`) | 63% | 90% |
+| Two letters swapped (`paypla`) | 18% | 91% |
+| Wrong key next to it (`paypak`) | 58% | 91% |
+| `rn` for `m`, `vv` for `w`, `cl` for `d` (`rnicrosoft`) | 26% | 97% |
+| One Cyrillic letter (homograph) | 50% | 100% |
+
+What we changed: `features.py` now turns look-alike letters back into a-z, knows swapped letters and pairs like `rn`, and warns
+when one word mixes two alphabets. In `team.py` the higher chance of the two models counts if the name copies a brand.
+
+**Read these numbers with care.** We improved the app for exactly these tricks, so high scores are expected. We also tested
+28 famous names that are not in our brand list (`swiggy`, `reddit` ...): homographs are caught (100%), but typing mistakes are
+**not** (0.5%). On all other tests almost nothing changed: on 4 other splits the accuracy went from 93.44% to 93.47% on average,
+and the app caught 86.9% of the same OpenPhish links instead of 86.8%.
+
 ## Known limits
 
 - The model reads only the text of the link, not the real website.
 - Small, unknown websites are the weak point: a small safe site and a new fake site can look the same from the text.
   About 1 in 6 portfolio websites is still marked as phishing, most of them on their own domain name.
 - Login pages of smaller websites are still marked as phishing too often (29% in our test, for example HackerRank). They look just like fake ones.
-- About 1 in 14 phishing links is missed in our test (1 in 7 on the OpenPhish list). Never use this app as your only protection.
+- Typing mistakes are only caught for the 66 brands in `features.py`. `swigy.com` looks like any small website to the app.
+- About 1 in 14 phishing links is missed in our test (1 in 8 on the OpenPhish list). Never use this app as your only protection.

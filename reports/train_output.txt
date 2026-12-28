@@ -2,34 +2,34 @@ Loaded 31206 URLs, 18 features each
 Training on 24950 URLs, testing on 6256 URLs from websites the model never saw
 Using settings from hill climbing: 50 trees, max depth 24
 
-Accuracy: 87.76%
+Accuracy: 87.80%
 
 Confusion matrix:
                     predicted safe   predicted phishing
-   real safe                  2710                  413
-   real phishing               353                 2780
+   real safe                  2708                  415
+   real phishing               348                 2785
 
-Phishing links caught:   88.7%
-Safe links called phishing (false alarms): 13.2%
+Phishing links caught:   88.9%
+Safe links called phishing (false alarms): 13.3%
 
 Feature importance (higher = used more):
-   hyphen_count           0.168
-   length                 0.112
-   name_hyphens           0.094
-   name_length            0.085
-   name_digits            0.084
-   digit_count            0.075
-   suspicious_word_count  0.063
+   hyphen_count           0.176
+   length                 0.107
+   name_hyphens           0.097
+   name_length            0.084
+   name_digits            0.082
+   digit_count            0.072
+   suspicious_word_count  0.061
    path_depth             0.055
-   php_page               0.050
-   common_ending          0.044
-   dot_count              0.035
-   has_https              0.034
-   subdomain_count        0.033
-   well_known             0.031
-   brand_lookalike        0.017
-   free_hosting           0.017
-   has_ip                 0.004
+   php_page               0.049
+   common_ending          0.043
+   dot_count              0.036
+   subdomain_count        0.034
+   well_known             0.033
+   has_https              0.033
+   free_hosting           0.018
+   brand_lookalike        0.016
+   has_ip                 0.003
    has_at                 0.000
 
 Model saved to model.pkl

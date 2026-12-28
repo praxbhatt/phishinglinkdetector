@@ -94,6 +94,9 @@ then run `build_dataset.py`, `balance_free_hosting.py` and `add_login_pages.py`,
 | `account_pages.txt` | real login and account pages, all links in `quirks/change-password-URLs.json` of https://github.com/apple/password-manager-resources and all `url` values in `_data/sites.json` of https://github.com/jdm-contrib/jdm (both MIT) |
 | `test_openphish.txt`, `test_book_links.txt` | only for `outside_test.py`: links from https://github.com/openphish/public_feed (August 2025 to December 2026) and https://github.com/EbookFoundation/free-programming-books (all links in the `.md` files of `books`, `courses`, `casts` and `more`) |
 
+On 28 December 2026 we downloaded the lists for `outside_test.py` again, because some links on them change over time.
+So the outside exam now has a few links more or less than before (1,850 book links, before 1,875).
+
 `urls.csv` was made before we added the official bank endings and the 35 names above. Both change which links belong to the
 same website, so a rebuild today gives a slightly different file.
 

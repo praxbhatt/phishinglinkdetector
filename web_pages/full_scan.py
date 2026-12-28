@@ -125,13 +125,15 @@ if thoughts["text_chance"] is None:
 else:
     pieces = "".join(f'<span class="tok{" bad" if push > 0 else ""}">{html.escape(piece)}</span>'
                      for piece, push in thoughts["text_pieces"])
+    both = f'{thoughts["forest_chance"] * 100:.1f}% and {thoughts["text_chance"] * 100:.1f}%'
+    how = (f"the name copies a brand, so the <b>higher</b> chance of the two counts: {both}"
+           if values["brand_lookalike"] else f"average of both models: {both}")
     reader_body = f"""<div class="ai-big">{thoughts["text_chance"] * 100:.1f}% phishing</div>
       <div class="ai-text">It cuts the link into small pieces of 2 to 4 letters and learned a weight for each one.
         The strongest pieces in your link (red = towards phishing, others = towards safe):</div>
       <div class="tokens">{pieces or '<i>no known pieces</i>'}</div>
-      <div class="ai-text"><b>Final answer</b> = average of both models:
-        ({thoughts["forest_chance"] * 100:.1f}% + {thoughts["text_chance"] * 100:.1f}%) / 2
-        = <b>{phishing_chance * 100:.1f}%</b> phishing.</div>"""
+      <div class="ai-text"><b>Final answer</b> = {how}
+        → <b>{phishing_chance * 100:.1f}%</b> phishing.</div>"""
 st.html(f"""
 <div class="ai-box reveal"><span class="unit">Unit 1 + 5 · NLP · Supervised ML</span>
   <div class="ai-title">🔤 Text reader: the letters of your link</div>

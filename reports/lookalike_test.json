@@ -1,0 +1,63 @@
+{
+  "tricks": [
+    {
+      "trick": "Brand + word (paypal-login)",
+      "names": 236,
+      "caught": 1.0,
+      "other_names": 112,
+      "other_caught": 1.0
+    },
+    {
+      "trick": "Digit for a letter (paypa1)",
+      "names": 168,
+      "caught": 1.0,
+      "other_names": 70,
+      "other_caught": 0.5
+    },
+    {
+      "trick": "One letter missing (paypl)",
+      "names": 300,
+      "caught": 0.9,
+      "other_names": 151,
+      "other_caught": 0.0
+    },
+    {
+      "trick": "One letter twice (payppal)",
+      "names": 300,
+      "caught": 0.9033333333333333,
+      "other_names": 179,
+      "other_caught": 0.00558659217877095
+    },
+    {
+      "trick": "Two letters swapped (paypla)",
+      "names": 300,
+      "caught": 0.9133333333333333,
+      "other_names": 151,
+      "other_caught": 0.006622516556291391
+    },
+    {
+      "trick": "Wrong key next to it (paypak)",
+      "names": 300,
+      "caught": 0.9066666666666666,
+      "other_names": 300,
+      "other_caught": 0.006666666666666667
+    },
+    {
+      "trick": "rn for m, vv for w, cl for d (rnicrosoft)",
+      "names": 31,
+      "caught": 0.967741935483871,
+      "other_names": 15,
+      "other_caught": 0.0
+    },
+    {
+      "trick": "One Cyrillic letter (homograph)",
+      "names": 223,
+      "caught": 1.0,
+      "other_names": 96,
+      "other_caught": 1.0
+    }
+  ],
+  "other_typos_caught": 0.005121638924455826,
+  "safe_names": 1793,
+  "false_alarms": 0.113218070273285
+}

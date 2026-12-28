@@ -29,7 +29,8 @@ st.html(f"""
     <div class="step-text">Some about the whole link (length, digits, https), most about the website name (brand copies, ending, hyphens).</div></div>
   <div class="step reveal from-right" data-n="3"><div class="step-title">Two models decide together</div>
     <div class="step-text">A Random Forest ({model.n_estimators} decision trees) looks at the numbers. A text reader looks at the letters.
-      The average of both is the answer. For well-known websites only the forest decides.</div></div>
+      The average of both is the answer. If the name copies a brand, the higher chance counts.
+      For well-known websites only the forest decides.</div></div>
   <div class="step reveal from-right" data-n="4"><div class="step-title">You see the answer</div>
     <div class="step-text">Safe or Phishing, with the confidence in percent.</div></div>
 </div>

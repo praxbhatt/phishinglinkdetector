@@ -10,6 +10,7 @@
 
 import os
 import re
+import unicodedata
 
 from nlp import suspicious_words
 
@@ -93,6 +94,18 @@ with open(TOP_SITES_FILE, encoding="utf-8") as top_file:
 # Digits that look like letters: paypa1 -> paypal, g00gle -> google
 LOOKALIKE_DIGITS = str.maketrans("01345", "oleas")
 
+# Letters of other alphabets (Cyrillic, Greek) that look like a-z. The first \u0430 is a Cyrillic "a".
+FOREIGN_LETTERS = str.maketrans(
+    "\u0430\u0435\u043e\u0440\u0441\u0445\u0443\u0456\u0455\u0458\u0501\u051b\u04bb\u051d\u043a\u043c\u0442\u0432\u043d"
+    "\u03bf\u03b1\u03c1\u03bd\u03b9\u03ba\u03c4\u0131\u0261",
+    "aeopcxyisjdqhwkmtbh" "oapviktig")
+
+# Two letters that look like one: rnicrosoft -> microsoft
+LOOKALIKE_PAIRS = [("rn", "m"), ("vv", "w"), ("cl", "d")]
+
+# Real words and names that are one letter away from a brand by accident (cloud / icloud, payal / paypal).
+REAL_WORDS = {"cloud", "ledge", "leger", "lloyd", "papal", "payal"}
+
 
 def split_url(url):
     """Cut a URL into (scheme, website name, path)."""
@@ -149,28 +162,58 @@ def worrying_words(url):
     return [] if is_well_known(split_url(url)[1]) else suspicious_words(url)
 
 
+def readable(host):
+    """The website name as a person sees it. Browsers save a name with foreign letters in a code
+    that starts with xn--. Here we turn that code back into letters."""
+    parts = host.split(".")
+    for i, part in enumerate(parts):
+        if part.startswith("xn--"):
+            try:
+                parts[i] = part[4:].encode("ascii").decode("punycode")
+            except UnicodeError:                            # not a real code: leave it as it is
+                pass
+    return ".".join(parts)
+
+
+def plain_letters(word):
+    """The word in the letters a-z that it looks like: paypa1 -> paypal, \u00e0pple -> apple"""
+    word = unicodedata.normalize("NFKD", word)              # cuts a letter with an accent into letter + accent
+    word = "".join(ch for ch in word if not unicodedata.combining(ch))
+    return word.translate(FOREIGN_LETTERS).translate(LOOKALIKE_DIGITS)
+
+
+def mixes_alphabets(word):
+    """True if a-z stands next to Cyrillic or Greek letters in one word. Real names almost never do this,
+    so it is a trick, also when we do not know the brand."""
+    foreign = any(unicodedata.name(ch, "").startswith(("CYRILLIC", "GREEK")) for ch in word)
+    return foreign and any("a" <= ch <= "z" for ch in word)
+
+
 def one_letter_away(a, b):
-    """True if one typing mistake turns word a into word b (amazn / amazon)."""
+    """True if one typing mistake turns word a into word b (amazoon / amazon, paypla / paypal)."""
     if abs(len(a) - len(b)) > 1 or a == b:
         return False
     i = 0
     while i < min(len(a), len(b)) and a[i] == b[i]:         # skip the same start
         i += 1
-    return a[i + 1:] == b[i + 1:] or a[i + 1:] == b[i:] or a[i:] == b[i + 1:]
+    swapped = a[i:i + 2] == b[i:i + 2][::-1] and a[i + 2:] == b[i + 2:]     # two letters changed places
+    return swapped or a[i + 1:] == b[i + 1:] or a[i + 1:] == b[i:] or a[i:] == b[i + 1:]
 
 
 def copies_a_brand(host):
     """True if the website name uses a brand, but is not that brand's own name.
-    paypal.com -> False      paypal-secure.com, paypa1.com, paypal.login.xyz -> True"""
-    subdomains, name, ending = split_name(host)
+    paypal.com -> False      paypal-secure.com, paypa1.com, paypla.com, rnicrosoft.com -> True"""
+    subdomains, name, ending = split_name(readable(host))
     if is_official_bank(host) or (name in BRANDS and ending not in FREE_HOSTING):
         return False                                        # the brand itself
     for word in re.split(r"[.-]", ".".join(subdomains + [name])):
-        fixed = word.translate(LOOKALIKE_DIGITS)
-        if word in BRANDS or fixed in BRANDS:
+        fixed = plain_letters(word)
+        if mixes_alphabets(word) or word in BRANDS or fixed in BRANDS:
+            return True
+        if any(fixed.replace(two, one) in BRANDS for two, one in LOOKALIKE_PAIRS):      # rnicrosoft
             return True
         # Short words are often one letter away by accident, so check long ones only.
-        if len(word) >= 6 and any(len(b) >= 6 and one_letter_away(fixed, b) for b in BRANDS):
+        if len(word) >= 5 and word not in REAL_WORDS and any(len(b) >= 6 and one_letter_away(fixed, b) for b in BRANDS):
             return True
     return False
 
@@ -237,3 +280,11 @@ if __name__ == "__main__":
     assert extract_features("https://www.w3schools.com/")[digits] == 0
     assert extract_features("https://paypa1.com/login")[digits] == 1
     print("Digit tests passed")
+
+    # Names that copy a brand with a small trick, and real names that only look a bit like a brand.
+    for name in ["paypa1.com", "paypla.com", "amazn.com", "netfliix.com", "rnicrosoft.com", "paypal-login.com",
+                 "p\u0430ypal.com", "xn--pypal-4ve.com", "swigg\u0443.com", "paypal.login.xyz"]:   # \u0430, \u0443: Cyrillic
+        assert copies_a_brand(name), f"{name} copies a brand"
+    for name in ["paypal.com", "www.amazon.in", "cloud.com", "payal.in", "lloyd.com", "xn--mnchen-3ya.de"]:
+        assert not copies_a_brand(name), f"{name} is a real name"
+    print("Brand copy tests passed")

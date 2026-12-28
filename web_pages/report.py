@@ -7,6 +7,7 @@ import html
 import streamlit as st
 
 from expert_system import RULES
+from features import BRANDS
 from fuzzy_logic import fuzzy_risk
 from site_data import FEATURE_INFO, get_model, load_report
 from text_effects import big_title, dot_timeline, small_title
@@ -79,6 +80,27 @@ if outside:
         <div class="ai-text">on {outside['famous_account_links']:,} real login and account pages of well-known websites (it was 35%)</div></div>
       <div class="ai-box reveal from-right"><div class="ai-big">{outside['other_account_false_alarms'] * 100:.0f}% false alarms</div>
         <div class="ai-text">on {outside['other_account_links']:,} real login and account pages of smaller websites (it was 58%). They look just like fake ones.</div></div>
+    </div>""")
+
+looks = load_report("lookalike_test")
+if looks:
+    bars = "".join(
+        f'<div class="bar-row"><div class="bar-name">{html.escape(row["trick"])}</div>'
+        f'<div class="bar-track"><div class="bar" style="width:{row["caught"] * 100:.1f}%"></div></div>'
+        f'<div class="bar-val">{row["caught"] * 100:.0f}%</div></div>' for row in looks["tricks"])
+    homograph = looks["tricks"][-1]
+    st.html(f"""
+    {small_title("The look-alike exam", "How many fake names of famous brands are caught? We made them only for this test (lookalike_test.py), "
+                 "never for training. The test also helped us to improve the clues, so high scores are expected.")}
+    <div class="bars wide reveal">{bars}</div>
+    <div class="ai-grid" style="margin-top:1rem">
+      <div class="ai-box reveal from-left"><div class="ai-big good">{homograph['other_caught'] * 100:.0f}% caught</div>
+        <div class="ai-text">of names with one Cyrillic letter (homographs), also for brands we do not know</div></div>
+      <div class="ai-box reveal"><div class="ai-big bad">{looks['other_typos_caught'] * 100:.1f}% caught</div>
+        <div class="ai-text">of typing mistakes in brands that are not in our list of {len(BRANDS)}. This is the weak point:
+          without the list, such a name looks like any small website.</div></div>
+      <div class="ai-box reveal from-right"><div class="ai-big">{looks['false_alarms'] * 100:.0f}% false alarms</div>
+        <div class="ai-text">on the home pages of {looks['safe_names']:,} real, safe websites that are not famous</div></div>
     </div>""")
 
 importance = sorted(saved["feature_importance"].items(), key=lambda pair: -pair[1])

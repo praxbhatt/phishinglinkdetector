@@ -1,0 +1,14 @@
+Made-up fake names of famous brands, how many were caught (home page only):
+                                               brands we know   brands we do not know
+   Brand + word (paypal-login)                 100.0% of 236     100.0% of 112
+   Digit for a letter (paypa1)                 100.0% of 168      50.0% of 70
+   One letter missing (paypl)                   90.0% of 300       0.0% of 151
+   One letter twice (payppal)                   90.3% of 300       0.6% of 179
+   Two letters swapped (paypla)                 91.3% of 300       0.7% of 151
+   Wrong key next to it (paypak)                90.7% of 300       0.7% of 300
+   rn for m, vv for w, cl for d (rnicrosoft)    96.8% of 31       0.0% of 15
+   One Cyrillic letter (homograph)             100.0% of 223     100.0% of 96
+
+Typing mistakes of brands we do not know: only 0.5% caught (the weak point)
+Real safe websites (not famous) wrongly flagged: 11.3% of 1793
+Saved reports/lookalike_test.json

@@ -1,16 +1,16 @@
 K=1: inertia=561,708
-K=2: inertia=501,486
-K=3: inertia=457,424
-K=4: inertia=415,020
-K=5: inertia=383,794
-K=6: inertia=353,577
-K=7: inertia=327,640
-K=8: inertia=311,333
+K=2: inertia=501,488
+K=3: inertia=458,106
+K=4: inertia=417,820
+K=5: inertia=390,783
+K=6: inertia=353,075
+K=7: inertia=328,920
+K=8: inertia=305,631
 
 4 groups found without labels:
-   group 0:   2303 URLs,  96.5% phishing, avg length 46.69, https 0.67
-   group 1:  18989 URLs,  50.3% phishing, avg length 39.84, https 0.68
-   group 2:   1124 URLs,  97.5% phishing, avg length 104.73, https 0.02
-   group 3:   8790 URLs,  31.2% phishing, avg length 119.77, https 0.49
+   group 0:   2087 URLs,  97.7% phishing, avg length 43.1, https 0.7
+   group 1:  18629 URLs,  52.3% phishing, avg length 39.79, https 0.67
+   group 2:   8789 URLs,  24.4% phishing, avg length 108.32, https 0.51
+   group 3:   1701 URLs,  97.8% phishing, avg length 147.66, https 0.17
 
 Saved reports/clustering.json

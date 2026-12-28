@@ -44,6 +44,7 @@ No other libraries.
 - `add_login_pages.py` - swaps real login and account pages of smaller websites into `data/urls.csv` (only needed to rebuild)
 - `link_sources.py` - finds the public list each link came from, saves `data/link_sources.csv` (only needed to rebuild)
 - `outside_test.py` - tests the model on links from websites we did not train on
+- `lookalike_test.py` - tests fake names of brands (typosquatting, homographs). It makes them only for this test: they are never saved in `data/` and never used for training
 - `run_all.py` - runs every AI step in order and saves the proof in `reports/`
 - `AI_CONCEPTS_REPORT.md` - which syllabus AI concepts are used, where, and their results
 - `app.py` - starts the Streamlit app: the look, the background, the menu and the last banner

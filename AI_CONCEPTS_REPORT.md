@@ -134,14 +134,14 @@ The search problem: find good settings for the Random Forest.
 **Proof** (`reports/tune_model_output.txt`):
 ```text
 Start: trees= 10, depth= 2  accuracy=0.6711
-Move:  trees= 10, depth= 4  accuracy=0.7978
-Move:  trees= 10, depth= 6  accuracy=0.8197
-Move:  trees= 25, depth= 6  accuracy=0.8250
-Move:  trees= 25, depth= 8  accuracy=0.8314
-Move:  trees= 25, depth=12  accuracy=0.8559
-Move:  trees= 25, depth=16  accuracy=0.8639
-Move:  trees= 25, depth=24  accuracy=0.8717
-Move:  trees= 50, depth=24  accuracy=0.8735
+Move:  trees= 10, depth= 4  accuracy=0.7983
+Move:  trees= 10, depth= 6  accuracy=0.8201
+Move:  trees= 25, depth= 6  accuracy=0.8255
+Move:  trees= 25, depth= 8  accuracy=0.8322
+Move:  trees= 25, depth=12  accuracy=0.8580
+Move:  trees= 25, depth=16  accuracy=0.8614
+Move:  trees= 25, depth=24  accuracy=0.8706
+Move:  trees= 50, depth=24  accuracy=0.8747
 No better neighbour. Stop (peak reached).
 Best: trees= 50, depth=24  (tested 20 of 42 states)
 ```
@@ -247,12 +247,12 @@ like `paypal-secure-login.com`. So we count both.
 
 **Proof** (`reports/train_output.txt`):
 ```text
-Accuracy: 87.76%
+Accuracy: 87.80%
                     predicted safe   predicted phishing
-   real safe                  2710                  413
-   real phishing               353                 2780
-Phishing links caught: 88.7%     False alarms: 13.2%
-Feature importance: hyphen_count 0.168, length 0.112, name_hyphens 0.094, name_digits 0.084, ...
+   real safe                  2708                  415
+   real phishing               348                 2785
+Phishing links caught: 88.9%     False alarms: 13.3%
+Feature importance: hyphen_count 0.176, length 0.107, name_hyphens 0.097, name_length 0.084, ...
 ```
 Feature importance is **explainable AI**: it shows which clues the model trusts.
 
@@ -260,36 +260,53 @@ Feature importance is **explainable AI**: it shows which clues the model trusts.
 different mistakes. The app uses the average of both. **Proof** (`reports/team_output.txt`, same test links):
 ```text
                       accuracy   phishing caught   false alarms
-Random Forest alone     87.76%             88.7%          13.2%
+Random Forest alone     87.80%             88.9%          13.3%
 Text reader alone       91.21%             92.7%          10.3%
-Both together           93.14%             92.8%           6.5%
+Both together           93.21%             92.9%           6.5%
 ```
 **How sure is this number?** It depends on which websites land in the test part. With 4 other splits the accuracy went from
-92.9% to 93.8%, and the average is 93.5%. So the honest answer is "between 93% and 94%".
+92.9% to 93.9%, and the average is 93.5%. So the honest answer is "between 93% and 94%".
 
-**One exception:** for well-known websites and official banks only the Random Forest is asked. The text reader learned that
-fakes copy names like "sbi", so it gives the real `sbi.bank.in` 84% phishing. It cannot know who owns a website.
+**Two exceptions.** 1. If the name copies a brand (`paypa1.com`), the higher chance of the two models counts, not the average.
+In our data almost every link with this clue is phishing. 2. For well-known websites and official banks only the Random
+Forest is asked. The text reader learned that fakes copy names like "sbi", so it gives the real `sbi.bank.in` 84% phishing. It cannot know who owns a website.
 
 **The outside exam** (`outside_test.py`, `reports/outside_test_output.txt`) uses real links we did not train on:
 ```text
-OpenPhish:  86.6% of 5000 new phishing links caught
-Book links: 22.9% of 1875 safe links wrongly called phishing
-Portfolios: 16.2% of 1084 safe websites wrongly called phishing (on vercel.app: 1.3% of 239)
-Account pages of well-known websites: 5.7% of 784 wrongly called phishing
-Account pages of other websites:      29.2% of 934 wrongly called phishing
+OpenPhish:  86.9% of 5000 new phishing links caught
+Book links: 23.5% of 1850 safe links wrongly called phishing
+Portfolios: 15.8% of 1074 safe websites wrongly called phishing (on vercel.app: 2.5% of 240)
+Account pages of well-known websites: 5.5% of 784 wrongly called phishing
+Account pages of other websites:      28.8% of 937 wrongly called phishing
 Everyday links: 20 of 20 correct
 ```
+
+**The look-alike exam** (`lookalike_test.py`, `reports/lookalike_test_output.txt`) uses fake names of famous brands. We made them
+only for this test. They are never saved in `data/` and never used for training:
+```text
+                                               brands we know   brands we do not know
+   Brand + word (paypal-login)                 100.0% of 236     100.0% of 112
+   Digit for a letter (paypa1)                 100.0% of 168      50.0% of 70
+   One letter missing (paypl)                   90.0% of 300       0.0% of 151
+   One letter twice (payppal)                   90.3% of 300       0.6% of 179
+   Two letters swapped (paypla)                 91.3% of 300       0.7% of 151
+   Wrong key next to it (paypak)                90.7% of 300       0.7% of 300
+   rn for m, vv for w, cl for d (rnicrosoft)    96.8% of 31       0.0% of 15
+   One Cyrillic letter (homograph)             100.0% of 223     100.0% of 96
+```
+The first column is high because we improved `features.py` for these tricks. The second column shows the limit: the app can only
+notice a typing mistake if it knows the brand. A word that mixes two alphabets is always a warning, so homographs work for every brand.
 
 ### 3.9 Unsupervised learning: Unit 5 (`clustering.py`)
 
 K-Means grouped all 31,206 URLs into 4 clusters **without seeing the labels**. Only afterwards did we look inside:
 ```text
-group 0:   2303 URLs,  96.5% phishing, avg length 46.69
-group 1:  18989 URLs,  50.3% phishing, avg length 39.84
-group 2:   1124 URLs,  97.5% phishing, avg length 104.73
-group 3:   8790 URLs,  31.2% phishing, avg length 119.77
+group 0:   2087 URLs,  97.7% phishing, avg length 43.1
+group 1:  18629 URLs,  52.3% phishing, avg length 39.79
+group 2:   8789 URLs,  24.4% phishing, avg length 108.32
+group 3:   1701 URLs,  97.8% phishing, avg length 147.66
 ```
-**Application:** with no labels at all, K-Means found two groups that are about **97% phishing**. A security team
+**Application:** with no labels at all, K-Means found two groups that are about **98% phishing**. A security team
 could look at those groups first. The **elbow method** (inertia for K = 1..8) is also saved and shown in the app.
 
 ### 3.10 Expert system: Unit 6 (`expert_system.py`)
@@ -299,11 +316,11 @@ an **explanation facility** (the reasoning trace), and a **working memory** (the
 
 **Proof** (`reports/expert_system_output.txt`):
 ```text
-Expert system on all 31206 URLs: accuracy 61.76%
-   phishing caught: 3814 of 15603,  false alarms: 145
+Expert system on all 31206 URLs: accuracy 61.81%
+   phishing caught: 3829 of 15603,  false alarms: 145
 ```
-**Lesson:** the hand-written rules caught only about 24% of phishing URLs (but with very few false alarms), while the
-learned models caught 94% on their test. This is the classic **expert system vs machine learning** comparison: experts cannot write every pattern by hand.
+**Lesson:** the hand-written rules caught only about 25% of phishing URLs (but with very few false alarms), while the
+learned models caught 93% on their test. This is the classic **expert system vs machine learning** comparison: experts cannot write every pattern by hand.
 
 ### 3.11 Neural networks: Unit 6 (`neural_network.py`)
 
@@ -312,9 +329,9 @@ learned models caught 94% on their test. This is the classic **expert system vs 
 - **Backpropagation:** the loss went down from **0.559 to 0.289** over 60 epochs (`loss_curve_`, shown as a chart in the app).
 - **Activation functions compared:**
 ```text
-MLP with logistic activation: 84.91%
-MLP with tanh     activation: 86.06%
-MLP with relu     activation: 86.60%
+MLP with logistic activation: 84.93%
+MLP with tanh     activation: 86.08%
+MLP with relu     activation: 86.65%
 ```
 
 ---
@@ -323,18 +340,18 @@ MLP with relu     activation: 86.60%
 
 | Technique | Type | Accuracy |
 |-----------|------|----------|
-| Random Forest + text reader (used by the app) | ensemble of two models | **93.14%** |
+| Random Forest + text reader (used by the app) | ensemble of two models | **93.21%** |
 | Text reader (letters) | NLP + supervised ML | 91.21% |
-| Random Forest (50 trees) | supervised ML, ensemble | 87.76% |
-| MLP neural network (relu) | neural network | 86.60% |
-| Decision Tree (1 tree) | supervised ML | 84.51% |
-| Perceptron (1 neuron) | neural network | 69.23% |
-| Expert System (rules only) | knowledge-based AI | 61.76% (all URLs) |
+| Random Forest (50 trees) | supervised ML, ensemble | 87.80% |
+| MLP neural network (relu) | neural network | 86.65% |
+| Decision Tree (1 tree) | supervised ML | 84.81% |
+| Perceptron (1 neuron) | neural network | 79.70% |
+| Expert System (rules only) | knowledge-based AI | 61.81% (all URLs) |
 
 **Why the perceptron is weak:** one neuron can only draw **one straight line** between safe and phishing.
 The real boundary is not straight, so it needs hidden layers (MLP) or trees.
 
-**Why the two together win:** they look at different things, so one can correct the other. False alarms fall from 13.2% (forest) and 10.3% (text reader) to 6.5%.
+**Why the two together win:** they look at different things, so one can correct the other. False alarms fall from 13.3% (forest) and 10.3% (text reader) to 6.5%.
 
 **Why Random Forest is best on the 18 numbers:** our data is small and tabular. Trees handle that very well,
 train in seconds and can explain themselves (feature importance).
@@ -344,38 +361,40 @@ train in seconds and can explain themselves (feature importance).
 ## 5. Limitations (honest)
 
 1. The model reads **only the URL text**, not the real website (no page content, no domain age).
-2. **Small, unknown websites are the weak point:** 22.9% of safe links from the books list, 16.2% of portfolio websites and 29.2% of the login and account pages of smaller websites were wrongly flagged. A small safe site and a new fake site can look the same from the text.
+2. **Small, unknown websites are the weak point:** 23.5% of safe links from the books list, 15.8% of portfolio websites and 28.8% of the login and account pages of smaller websites were wrongly flagged. A small safe site and a new fake site can look the same from the text.
 3. **The data is 50/50**, but real life has far more safe links, so the confidence is not a real-life probability. The "safe" links were not checked one by one.
 4. NLP is simple (words and small pieces of letters), not a language model. It does not understand the meaning.
-5. Search, planning and game topics (A*, minimax, alpha-beta) are not used, because they do not fit this problem.
+5. **Typing mistakes are only caught for the 66 brands in our list.** Of the fake names of other famous brands (`swigy.com`) only 0.5% were caught.
+6. Search, planning and game topics (A*, minimax, alpha-beta) are not used, because they do not fit this problem.
 
 ---
 
 ## 6. Viva questions and short answers
 
 1. **What type of AI is this?** Supervised machine learning (binary classification), plus an expert system, fuzzy logic and a neural network, all inside one intelligent agent.
-2. **Why Random Forest?** It is the best model on our 18 numbers (87.76%), fast, and explainable through feature importance. We add a text reader, because the numbers do not show the letters of the link.
-3. **What is ensemble learning?** Many models (here decision trees) combine their answers. The forest is better than one tree (87.76% vs 84.51%), and forest + text reader is better than each alone (93.14%).
-4. **How is the confidence calculated?** Each model gives a probability with `predict_proba` (for the forest it is the average of all trees). The app shows the average of the two models. For well-known websites it is only the forest.
+2. **Why Random Forest?** It is the best model on our 18 numbers (87.80%), fast, and explainable through feature importance. We add a text reader, because the numbers do not show the letters of the link.
+3. **What is ensemble learning?** Many models (here decision trees) combine their answers. The forest is better than one tree (87.80% vs 84.81%), and forest + text reader is better than each alone (93.21%).
+4. **How is the confidence calculated?** Each model gives a probability with `predict_proba` (for the forest it is the average of all trees). The app shows the average of the two models. If the name copies a brand it is the higher one, and for well-known websites it is only the forest.
 5. **Why split 80/20 by website?** To test on websites the model never saw. If the same website is in both parts, the model can just remember it (data leakage). This checks generalization and catches overfitting.
-6. **What does the confusion matrix tell you?** 202 false alarms and 227 missed phishing URLs (`team.py`). The missed ones are the dangerous mistake.
+6. **What does the confusion matrix tell you?** 202 false alarms and 223 missed phishing URLs (`team.py`). The missed ones are the dangerous mistake.
 7. **Where did you use search?** Hill climbing in `tune_model.py` found the best number of trees and depth, testing 20 of 42 states.
 8. **What is the weakness of hill climbing?** It can get stuck on a local maximum.
 9. **Forward vs backward chaining?** Forward goes from facts to the goal (data-driven). Backward goes from the goal to the facts (goal-driven). Both are in `expert_system.py`.
 10. **Where is non-monotonic reasoning?** "SAFE by default" when no rule proves phishing. The conclusion can be withdrawn when a new fact appears.
 11. **What is fuzzy logic here?** The risk is not just yes or no. A link can be 0.3 low and 0.5 medium risk at the same time, and defuzzification gives one score.
-12. **Supervised vs unsupervised?** Supervised uses labels (Random Forest). Unsupervised does not (K-Means found two groups with about 97% phishing without labels).
-13. **Why did the perceptron get only 69%?** One neuron can only draw a straight line (it is a linear model). The MLP has hidden layers, so it can learn curves (86.60%).
+12. **Supervised vs unsupervised?** Supervised uses labels (Random Forest). Unsupervised does not (K-Means found two groups with about 98% phishing without labels).
+13. **Why did the perceptron get only 80%?** One neuron can only draw a straight line (it is a linear model). The MLP has hidden layers, so it can learn curves (86.65%).
 14. **What is backpropagation?** The network guesses, measures the error, sends the error backwards through the layers and adjusts the weights. Here the loss fell from 0.559 to 0.289.
 15. **Tell us a data problem you solved.** Our first model had 96% accuracy but called LinkedIn phishing. Most https links with a path in the data were phishing, and the same websites were in training and test. We balanced the data, split by website, and 19 of 20 everyday links became correct (before: 5 of 20). The last one, SBI's bank site, needed a rule: only real banks can get `.bank.in` and `.sbi`.
 16. **Why is the expert system worse than ML?** Humans can't write every pattern as rules. ML learns patterns from thousands of examples.
-17. **Why is 93.14% better than the old 96%?** The 96% was measured on websites the model already knew. 93.14% is measured on new websites, and the app is right much more often on real links.
+17. **Why is 93.21% better than the old 96%?** The 96% was measured on websites the model already knew. 93.21% is measured on new websites, and the app is right much more often on real links.
 18. **Describe your agent with PEAS.** See section 3.1.
 19. **Why were portfolio websites called phishing, and how did you fix it?** On free hosting we had 5 times more phishing home pages than safe ones, so the model learned "free hosting = phishing" (sampling bias). We swapped in real portfolio links and real phishing links, and wrongly flagged portfolios fell from 55% to 14%.
 20. **Did the fix cost anything?** Yes. On the same outside links, OpenPhish went from 89.0% to 87.7% caught, and wrongly flagged book links from 18.9% to 22.7%. Fewer false alarms in one place can mean more mistakes in another.
 21. **Why did the app call the real LinkedIn login page phishing?** It counted the word `login` as a warning sign everywhere. On a famous website that word is normal, so there we do not count it any more. But a site that anyone can make, like `sbi-login.my.id`, is not "well known", so there it still counts.
-22. **Your accuracy went from 94.70% to 93.14%. Did the model get worse?** Not really. The websites in the test part changed with every fix. On identical splits, the average moved by only about 0.1 points with each login page fix. The honest answer is "between 93% and 94%".
+22. **Your accuracy went from 94.70% to 93.21%. Did the model get worse?** Not really. The websites in the test part changed with every fix. On identical splits, the average moved by only about 0.1 points with each login page fix. The honest answer is "between 93% and 94%".
 23. **Does the app know every login page?** No. 29% of the real login pages of smaller websites are still flagged, for example the one of HackerRank. From the text alone they look like fake ones.
+24. **How did you test typosquatting and homographs?** `lookalike_test.py` makes fake names of the brands we know, like `paypla.com`, only for testing. Before, the app caught 18% to 71% of the typing mistakes and 50% of the homographs. Now it is 90% to 100%. For brands that are not in our list it catches homographs, but almost no typing mistakes (0.5%).
 
 ---
 
@@ -391,6 +410,7 @@ train in seconds and can explain themselves (feature importance).
 | `features.py` | URL → 18 numbers (feature engineering) | Unit 5 |
 | `load_data.py` | reads the data, splits by website | Unit 5 |
 | `outside_test.py` | tests on links from websites we did not train on | Unit 5 |
+| `lookalike_test.py` | tests fake names of brands: typosquatting and homographs | Unit 5 |
 | `nlp.py` | URL → words, suspicious keywords | Unit 1 |
 | `explore_data.py` | data types, quality, structure | Unit 5 |
 | `tune_model.py` | hill climbing search for settings | Unit 2 |

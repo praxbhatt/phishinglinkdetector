@@ -4,9 +4,11 @@
 #   Text reader   : reads the letters of the link (text_model.py)
 # AI syllabus: Unit 5 - Supervised learning, ensemble (many models are better than one).
 #
-# The final answer is the average of both. There is one exception: for a well-known website
-# or an official bank we only ask the Random Forest. The text reader cannot know who OWNS a
-# website. It learned that fakes copy names like "sbi", so it also suspects the real SBI.
+# The final answer is the average of both. There are two exceptions:
+#   1. A well-known website or an official bank: we only ask the Random Forest. The text reader cannot
+#      know who OWNS a website. It learned that fakes copy names like "sbi", so it also suspects the real SBI.
+#   2. A name that copies a brand (paypa1.com, paypla.com): we take the higher chance of the two.
+#      In our data almost every link with this clue is phishing, so the worry of one model is enough.
 #
 # Run: python team.py   (tests the team and saves reports/team.json)
 
@@ -25,9 +27,12 @@ def team_answer(forest, text_model, urls):
     """The phishing chance (0 to 1) of every URL: from the forest, the text reader, and the team."""
     features = make_features(urls)
     known = features["well_known"].to_numpy() == 1
+    copies = features["brand_lookalike"].to_numpy() == 1
     forest_chance = forest.predict_proba(features)[:, 1]
     text_chance = read_links(text_model, urls)
-    team_chance = np.where(known, forest_chance, (forest_chance + text_chance) / 2)
+    team_chance = (forest_chance + text_chance) / 2
+    team_chance = np.where(copies, np.maximum(forest_chance, text_chance), team_chance)
+    team_chance = np.where(known, forest_chance, team_chance)
     return pd.DataFrame({"forest": forest_chance, "text": text_chance, "team": team_chance})
 
 

@@ -2,7 +2,7 @@
   "best": {
     "trees": 50,
     "depth": 24,
-    "accuracy": 0.8735106903868125
+    "accuracy": 0.8746531744736412
   },
   "path": [
     {
@@ -13,42 +13,42 @@
     {
       "trees": 10,
       "depth": 4,
-      "accuracy": 0.7977803166313041
+      "accuracy": 0.7982699526685164
     },
     {
       "trees": 10,
       "depth": 6,
-      "accuracy": 0.8196507262934551
+      "accuracy": 0.8201403623306676
     },
     {
       "trees": 25,
       "depth": 6,
-      "accuracy": 0.8250367227027909
+      "accuracy": 0.8255263587400032
     },
     {
       "trees": 25,
       "depth": 8,
-      "accuracy": 0.8314019911865513
+      "accuracy": 0.8322180512485718
     },
     {
       "trees": 25,
       "depth": 12,
-      "accuracy": 0.8558837930471682
+      "accuracy": 0.8580055492084218
     },
     {
       "trees": 25,
       "depth": 16,
-      "accuracy": 0.8638811816549699
+      "accuracy": 0.8614330014689081
     },
     {
       "trees": 25,
       "depth": 24,
-      "accuracy": 0.8717153582503673
+      "accuracy": 0.8705728741635385
     },
     {
       "trees": 50,
       "depth": 24,
-      "accuracy": 0.8735106903868125
+      "accuracy": 0.8746531744736412
     }
   ],
   "states_tested": 20,
