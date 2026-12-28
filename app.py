@@ -4,9 +4,22 @@
 # The pages themselves are in the folder web_pages/ (one file per page).
 # The look and the animations are in style.css.
 
+import glob
+import os
 import random
+import sys
 
 import streamlit as st
+
+# After an update of the website the server can still have the old code and the old models in memory.
+# If a file is newer than what we loaded, we forget everything, so the lines below read the new files.
+newest = str(max(os.path.getmtime(file) for file in glob.glob("*.py") + glob.glob("*.pkl")))
+if os.environ.get("LOADED_FILES") != newest:
+    os.environ["LOADED_FILES"] = newest         # the server remembers this for all visitors
+    for file in glob.glob("*.py"):
+        sys.modules.pop(file[:-3], None)        # "team.py" -> forget the module "team"
+    st.cache_resource.clear()
+    st.cache_data.clear()
 
 from site_data import missing_file
 from text_effects import typing
